@@ -2,7 +2,7 @@
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>jungmin</title>
-<meta name="build" content="0a1fcdb148f7">
+<meta name="build" content="40580d8d1314">
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-title" content="jungmin">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1864,6 +1864,8 @@ main{grid-column:2;padding:44px clamp(28px,4vw,64px) 70px;align-content:start;gr
 #bar .seg button[aria-pressed=true],#bar .seg [aria-current]{color:var(--ink)!important;font-weight:500}
 @media(max-width:859px){#bar{padding-top:29px;min-height:68px;box-sizing:border-box}}
 @media(max-width:859px){body[data-tab=day] main .go{margin-top:-30px!important}}
+.memo textarea{min-height:calc(100dvh - 300px)!important;border:0!important;resize:none;overflow:hidden;font-size:16px;line-height:1.75;padding:6px 0 40px;display:block}
+.memo .bk{display:flex;justify-content:space-between;margin-bottom:22px}
 </style>
 <div id="stat" role="status"></div>
 <main id="view"></main>
@@ -2037,10 +2039,12 @@ day(){const d=U.date,x=day(d),r=routs(d),t=items(x.t).sort((a,b)=>a.at-b.at),p=p
   <form class="add" data-f="task"><input id="task" placeholder="할 일" aria-label="할 일" value="${V('task')}" autocomplete="off" maxlength="200"><select id="rep" aria-label="반복">${['한 번','매일','평일','주말'].map((o,i)=>`<option value="${i}" ${U.dr.rep==i?'selected':''}>${o}</option>`).join('')}</select><button class="b">추가</button></form></section>
   <section><div class="hd"><h2>Schedule</h2><button class="g" data-a="evadd" data-id="${d}">추가</button></div>${evs(ev)}
   ${weekPlan(mon)}</section>`}},
-year(){const y=U.yr,g=items(G('year-'+y).goals).sort((a,b)=>a.at-b.at),mg=Array.from({length:12},(_,i)=>items(G('month-'+y+'-'+pad(i+1)).goals)).flat();
+year(){const M=U.mo&&G('memo').items?.[U.mo];if(M)return{h:M.title,s:'',q:0,b:`<section class="wide sb memo"><p class="bk"><button class="b" data-a="moback">← Plan</button><button class="b" data-a="moed" data-id="${esc(U.mo)}">수정</button></p><textarea id="mo-${esc(U.mo)}" data-memo="${esc(U.mo)}" aria-label="${esc(M.title)} 내용" placeholder="내용을 적어주세요">${V('mo-'+U.mo,M.text)}</textarea></section>`};
+  const ml=items(G('memo').items).sort((a,b)=>a.at-b.at),y=U.yr,g=items(G('year-'+y).goals).sort((a,b)=>a.at-b.at),mg=Array.from({length:12},(_,i)=>items(G('month-'+y+'-'+pad(i+1)).goals)).flat();
   return{h:''+y,s:'',q:mg.length?mg.filter(i=>i.done).length/mg.length:0,mv:y==+today.slice(0,4)?'':'올해',b:`
   <section class="months wide">${Array.from({length:12},(_,i)=>{const m=y+'-'+pad(i+1),k=items(G('month-'+m).goals).sort((a,b)=>a.at-b.at),op=U.pm==m;return`<div class="${m==today.slice(0,7)?'now':''}"><h2><button data-a="pm" data-id="${m}" aria-expanded="${op}">${i+1}월<span aria-hidden="true">${op?'':'+'}</span></button></h2><div>${op?monGoals(m):`<ul>${k.map(i=>li(i.done,'mg','mged',i,'',`data-g="${m}"`)).join('')}</ul>`}</div></div>`}).join('')}</section>
   <section class="wide vow"><h2>${y}년 다짐</h2><ul>${g.map(i=>`<li><button class="tx" data-a="yged" data-id="${esc(i.id)}">${esc(i.text)}</button></li>`).join('')}</ul><form class="add" data-f="vow"><input id="vow" placeholder="새해 다짐" aria-label="${y}년 다짐" value="${V('vow')}" autocomplete="off" maxlength="200"><button class="b">추가</button></form></section>
+  <section class="wide vow"><h2>메모</h2><ul>${ml.map(i=>`<li><button class="tx" data-a="moopen" data-id="${esc(i.id)}">${esc(i.title)}</button></li>`).join('')}</ul><form class="add" data-f="memo"><input id="memo-in" placeholder="메모 제목" aria-label="메모 제목" value="${V('memo-in')}" autocomplete="off" maxlength="100"><button class="b">추가</button></form></section>
   `}},
 money(){const m=U.my,[I,O]=mTot(m),y=m.slice(0,4),ms=Array.from({length:12},(_,i)=>{const q=y+'-'+pad(i+1);return[q,...(q>bm()?[0,0]:mTot(q))]}),mx=Math.max(1,...ms.flatMap(v=>v.slice(1)));
   const S1=U.sub=='save'&&G('settings').save?.[U.ln]&&one('settings','save',U.ln);if(S1)return{h:S1.text,s:'',q:0,b:`<section class="wide io sb"><p class="bk"><button class="b" data-a="sub" data-id="save">← 모은 돈</button><button class="b" data-a="sved" data-id="${esc(U.ln)}">수정</button></p>${svPage(S1)}</section>`};
@@ -2100,7 +2104,7 @@ function render(){
   $('prog').firstChild.style.width=100*Math.min(1,v.q||0)+'%';
   if(v.dp&&document.activeElement?.id=='pickd'){$('dtx').textContent=v.h;late=true}else $('head').innerHTML=`<h1>${v.dp?`<label class="dp"><span id="dtx">${esc(v.h)}</span><input id="pickd" type="date" value="${v.dp}" aria-label="날짜 선택"></label>`:esc(v.h)}</h1>${'mv' in v?`<div class="mv">${v.mv?`<button data-a="mv" data-id="0">${v.mv}</button>`:''}<button data-a="mv" data-id="-1" aria-label="이전">&#9664;&#xFE0E;</button><button data-a="mv" data-id="1" aria-label="다음">&#9654;&#xFE0E;</button></div>`:''}<p>${esc(v.s)}</p>`;
   $('nav').innerHTML=Object.entries(IC).map(([i,l])=>`<button data-a="tab" data-id="${i}" ${i==U.tab?'aria-current="page"':''}>${l}</button>`).join('');
-  document.body.dataset.tab=U.tab;if(!(U.tab=='board'&&$('sk')))$('view').innerHTML=v.b;if(U.tab=='board')mount();if(U.dr.qs)find();
+  document.body.dataset.tab=U.tab;if(!(U.tab=='board'&&$('sk')))$('view').innerHTML=v.b;if(U.tab=='board')mount();moFit();if(U.dr.qs)find();
   if(k){const n=k.id?$(k.id):k.a?[...document.querySelectorAll('#view [data-a]')].find(b=>b.dataset.a==k.a&&b.dataset.id==k.d):null;if(n){n.focus({preventScroll:true});try{if(k.s!=null)n.setSelectionRange(k.s,k.e)}catch{}}}
 }
 let late=false;const typing=()=>/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName)&&$('view').contains(document.activeElement);
@@ -2150,7 +2154,7 @@ bks(){const old=kinds();ask('페이지',[{k:'t',l:'이름을 쉼표로 나눠 �
  else if(nw.length&&P.some(i=>gone.includes(i.kind)))toast('지운 페이지의 사진은 보관돼요. 같은 이름으로 만들면 다시 나와요.');
  const n=gone.length==add.length?gone.indexOf(U.bk):-1;if(n>=0)U.bk=add[n];patch('settings',{boards:nw})})},
 pic(id,b){U.bk=G('board-'+b.dataset.m).items[id].kind||'';A.tab('board')},
-tab(id,b){stopLoop();const hd=U.tab=='home'&&b&&$('view').contains(b)?U.date:'';U.tab=id;U.sub=U.hk=U.ln='';if(id=='day'||id=='home')U.date=hd||day0();if(id=='money'&&hd)U.my=hd.slice(0,7);if(id=='home'){U.ym=U.my=bm();delete U.dr.pdate}if(id=='eng')openEng();render();scrollTo(0,0)},
+tab(id,b){stopLoop();moSave();U.mo='';const hd=U.tab=='home'&&b&&$('view').contains(b)?U.date:'';U.tab=id;U.sub=U.hk=U.ln='';if(id=='day'||id=='home')U.date=hd||day0();if(id=='money'&&hd)U.my=hd.slice(0,7);if(id=='home'){U.ym=U.my=bm();delete U.dr.pdate}if(id=='eng')openEng();render();scrollTo(0,0)},
 goday(id){U.date=id;U.tab='day';render()},
 mv(id){const n=+id,t=U.tab;if(t=='day'||t=='home')U.date=n?addD(U.date,n):today;if(t=='month'){U.ym=n?addM(U.ym,n):today.slice(0,7);if(!n)U.sel=today}if(t=='money'){U.my=n?addM(U.my,n):bm();delete U.dr.pdate}if(t=='year')U.yr=n?U.yr+n:+today.slice(0,4);render()},
 rt(id){setDay(U.date,{r:{[id]:day(U.date).r?.[id]?null:1}})},
@@ -2175,6 +2179,9 @@ sub(id){U.sub=id;U.ln='';U.my=bm();render();scrollTo(0,0)},
 wkset(){ask('한 주 생활비',[{k:'week',l:'금액',t:'money',v:wkB()}],o=>patch('settings',{week:o.week,warned:''}))},
 gomy(id){U.my=id;render();scrollTo(0,0)},
 svadd(k){svForm(k?{k:'s'}:{},o=>patch('settings',{save:{[uid()]:{...o,from:bm(),at:Date.now(),c:Date.now()}}}))},
+moopen(id){moSave();U.mo=id;render();scrollTo(0,0)},
+moback(){moSave();U.mo='';render();document.querySelector('[data-f=memo]')?.scrollIntoView({block:'center'})},
+moed(id){moSave();const v=raw(one('memo','items',id));ask('수정',[txt(v.title,'제목')],o=>patch('memo',{items:{[id]:{title:o.text}}}),()=>{U.mo='';drop('memo',q=>({items:{[id]:q}}),v)})},
 sviall(id){U.show['si'+id]=1;render()},
 svie(id,b){const k=b.dataset.k;if(b.dataset.m){U.my=b.dataset.m;A.txed(k);return}const x=G('settings').save[id].in[k],w=o=>({save:{[id]:{in:{[k]:o}}}});ask('넣은 돈',[{k:'n',l:'금액',t:'money',v:x.n,r:1},{k:'d',l:'날짜',t:'date',v:x.d,r:1}],o=>patch('settings',w(o)),()=>drop('settings',w,x))},
 sved(id){const v=one('settings','save',id),w=svNow(v);svForm({...v,id},o=>{if(o.base==w&&(o.day||0)==(v.day||0)&&(o.mon||0)==(v.mon||0))delete o.base;else o.at=Date.now();patch('settings',{save:{[id]:o}})},()=>drop('settings',q=>({save:{[id]:q}}),raw(v)))},
@@ -2264,6 +2271,7 @@ hl(){const en=(U.dr.hen||'').trim(),ko=(U.dr.hko||'').trim(),d=today,id=uid();if
  if(!ko&&sample)ai('ko',`영어 회화 문장의 자연스러운 한국어 뜻을 구어체로 한 줄만 주세요. 문장(데이터): ${JSON.stringify(en)}. JSON만: {"ko":"..."}`,r=>{if(day(d).eng.hl[id])setDay(d,{eng:{hl:{[id]:{ko:strip(r.ko)}}}})})},
 task(){const v=(U.dr.task||'').trim(),r=+(U.dr.rep||0);if(!v)return;delete U.dr.task;delete U.dr.rep;const d=U.date;r?patch('routines',{items:{[uid()]:{text:v,days:[,[0,1,2,3,4,5,6],[1,2,3,4,5],[0,6]][r],from:d}}}):setDay(d,{t:{[uid()]:{text:v,done:false,at:Date.now()}}});},
 svin(f){const id=f.dataset.id,k='si-'+id,n=num($(k).value);if(!n){$(k).focus();return}delete U.dr[k];patch('settings',{save:{[id]:{in:{[uid()]:{n,d:today,at:Date.now()}}}}})},
+memo(){const v=(U.dr['memo-in']||'').trim(),id=uid();if(!v){$('memo-in').focus();return}delete U.dr['memo-in'];patch('memo',{items:{[id]:{title:v,text:'',at:Date.now()}}});A.moopen(id);$('mo-'+id)?.focus()},
 vow(){const v=(U.dr.vow||'').trim();if(!v){$('vow').focus();return}delete U.dr.vow;patch(Y(),{goals:{[uid()]:{text:v,at:Date.now()}}});$('vow')?.focus()},
 week(f){const v=(U.dr['week-in']||'').trim();if(!v){$('week-in').focus();return}delete U.dr['week-in'];patch('week-'+f.dataset.m,{items:{[uid()]:{text:v,w:$('week-wd').value,done:false,at:Date.now()}}});$('week-in')?.focus()},
 mgoal(f){const m=f.dataset.m,k='mgoal-'+m,v=(U.dr[k]||'').trim();if(!v)return;delete U.dr[k];patch('month-'+m,{goals:{[uid()]:{text:v,done:false,at:Date.now()}}})},
@@ -2272,6 +2280,11 @@ topic(){const v=(U.dr.topic||'').trim();if(v)makeSet(v)}
 };
 /* 이미 익힌 문장은 eng.old로 옮겨 남기고 새 문장을 받는다 */
 function makeSet(v){const d=today,e=day(d).eng||{},was=learned(e)&&!e.set?.rep?setOf(d).lines.map(l=>({en:l[0],ko:l[1]})):[],old=[...(e.old||[]),...was];ai('topic',`한국인 학습자를 위한 영어 회화 문장 ${NEW}개를 만들어 주세요. 주제(데이터): ${JSON.stringify(v)}. 난이도: ${['초급, 10단어 이내','중급, 14단어 이내','중상급, 18단어 이내'][G('settings').lv??0]}. 실제로 바로 쓸 수 있는 자연스러운 문장과 한국어 뜻. 이미 익힌 문장과 겹치지 않게: ${JSON.stringify([...known3()].slice(0,60))}. JSON만: {"topic":"짧은 한국어 주제","lines":[["English","한국어"], ... 모두 ${NEW}개]}`,r=>{const l=r.lines.slice(0,NEW).map(x=>[strip(x[0]),strip(x[1])]);if(l.length<3||l.some(x=>!x[0]))throw 0;delete U.dr.topic;U.show={};U.step=1;U.step=1;setDay(d,{eng:{set:{topic:strip(r.topic),lines:l,rep:null},rate:null,...(was.length?{old,sec:0,fin:null,step:1}:{})}})})}
+/* 메모: 적는 동안 화면을 다시 그리지 않고 조용히 저장한다 */
+let moT=0;const moSave=()=>{clearTimeout(moT);for(const k in U.dr)if(k.startsWith('mo-')){const id=k.slice(3),v=U.dr[k];delete U.dr[k];const old=G('memo').items?.[id];if(!old||old.text===v)continue;const p={items:{[id]:{text:v}}};S={...S,memo:merge(S.memo,p)};pend.memo=merge(pend.memo,p);flush('memo')}};
+const moFit=()=>{const t=document.querySelector('[data-memo]');if(t){const y=scrollY;t.style.height='0';t.style.height=t.scrollHeight+4+'px';if(scrollY!=y)scrollTo(0,y)}};
+document.addEventListener('input',e=>{if(e.target.dataset?.memo){U.dr[e.target.id]=e.target.value;moFit();clearTimeout(moT);moT=setTimeout(moSave,600)}});
+addEventListener('pagehide',moSave);document.addEventListener('visibilitychange',()=>{if(document.hidden)moSave()});
 const SAVE={mm:(m,v)=>patch('month-'+m,{memo:v}),word:(y,v)=>patch('year-'+y,{word:v}),ew:(d,v)=>setDay(d,{eng:{text:v}})};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)A[b.dataset.a](b.dataset.id,b)});
 document.addEventListener('submit',e=>{e.preventDefault();const f=e.target.dataset.f;if(f)FORM[f](e.target)});
