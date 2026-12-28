@@ -2,7 +2,7 @@
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>jungmin</title>
-<meta name="build" content="568ebae555f2">
+<meta name="build" content="0a1fcdb148f7">
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-title" content="jungmin">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1863,6 +1863,7 @@ main{grid-column:2;padding:44px clamp(28px,4vw,64px) 70px;align-content:start;gr
 .loan .sa{display:flex;gap:24px}
 #bar .seg button[aria-pressed=true],#bar .seg [aria-current]{color:var(--ink)!important;font-weight:500}
 @media(max-width:859px){#bar{padding-top:29px;min-height:68px;box-sizing:border-box}}
+@media(max-width:859px){body[data-tab=day] main .go{margin-top:-30px!important}}
 </style>
 <div id="stat" role="status"></div>
 <main id="view"></main>
@@ -2030,8 +2031,7 @@ home(){const d=U.date,x=day(d),r=routs(d),t=items(x.t).sort((a,b)=>a.at-b.at),p=
 day(){const d=U.date,x=day(d),r=routs(d),t=items(x.t).sort((a,b)=>a.at-b.at),p=prog(d),mon=addD(d,-((dt(d).getDay()+6)%7)),ev=events(d.slice(0,7)).filter(e=>e.date==d);
   const y=addD(d,-1),left=d==today?items(day(y).t).filter(i=>!i.done&&!i.moved):[];
   return{h:md(d),s:'',dp:d,q:p.all?p.n/p.all:0,mv:d==today?'':'오늘',b:`
-  <section><div class="week">${[0,1,2,3,4,5,6].map(i=>{const k=addD(mon,i),q=prog(k);return`<button data-a="goday" data-id="${k}" ${k==d?'aria-current="date"':''} aria-label="${md(k)}">${W[dt(k).getDay()]}<b>${+k.slice(8)}</b>${pip(q.n,q.all)}</button>`}).join('')}</div>
-  <button class="go" data-a="tab" data-id="eng"><b>Study</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+  <section><button class="go" data-a="tab" data-id="eng"><b>Study</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
   <h2>To do</h2><ul>${r.map(i=>li(x.r?.[i.id],'rt','rted',i,dayTxt(i.days))).join('')}${t.map(i=>li(i.done,'tk','tked',i)).join('')||(r.length?'':'')}</ul>
   ${left.length?`<p style="margin-top:10px"><button class="g" data-a="carry">어제 못 한 일 ${left.length}개 가져오기</button></p>`:''}
   <form class="add" data-f="task"><input id="task" placeholder="할 일" aria-label="할 일" value="${V('task')}" autocomplete="off" maxlength="200"><select id="rep" aria-label="반복">${['한 번','매일','평일','주말'].map((o,i)=>`<option value="${i}" ${U.dr.rep==i?'selected':''}>${o}</option>`).join('')}</select><button class="b">추가</button></form></section>
