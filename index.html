@@ -2,7 +2,7 @@
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>jungmin</title>
-<meta name="build" content="94a0d0781f2c">
+<meta name="build" content="d4a497d2b3ce">
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-title" content="jungmin">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1871,6 +1871,7 @@ main{grid-column:2;padding:44px clamp(28px,4vw,64px) 70px;align-content:start;gr
 .cgr i{font-style:normal;font-size:11px;line-height:1.35;overflow:hidden;white-space:nowrap}.cgr i.k{color:var(--mut)}.calp .hd{margin-top:34px}.calp .mut{color:var(--mut);font-size:14px;margin:12px 0 0}@media(min-width:860px){.cgr button{min-height:104px}.cgr i{font-size:13px}}
 main .go:hover,main .go:hover *{color:var(--ink)}
 .cgr i{letter-spacing:-.04em}
+.hm .calp .ch{margin-top:0;border-top:0;padding-top:0}.calp .ch .mv{margin:0}
 </style>
 <div id="stat" role="status"></div>
 <main id="view"></main>
@@ -2027,13 +2028,13 @@ const monGoals=m=>`<ul>${items(G('month-'+m).goals).sort((a,b)=>a.at-b.at).map(i
 const VIEW={
 board(){const bk=curB();return{h:'Board',s:'',q:0,b:`<div id="bar"></div><div id="sk" aria-label="스케치북"><div id="in"></div><div id="bin" hidden>Delete</div></div>`}},
 /* 한눈에 보기: PC는 세 칸, 폰은 위아래로 */
-home(){const d=U.date,x=day(d),r=routs(d),t=items(x.t).sort((a,b)=>a.at-b.at),p=prog(d),m=d.slice(0,7),h=(k,l)=>`<h2><button data-a="tab" data-id="${k}">${l}</button></h2>`;
+home(){if(U.hd!=U.date){U.hd=U.date;U.ym=U.date.slice(0,7);U.sel=U.date}const d=U.date,x=day(d),r=routs(d),t=items(x.t).sort((a,b)=>a.at-b.at),p=prog(d),m=d.slice(0,7),h=(k,l)=>`<h2><button data-a="tab" data-id="${k}">${l}</button></h2>`;
   return{h:md(d),s:'',dp:d,q:p.all?p.n/p.all:0,mv:d==today?'':'오늘',b:`<section class="wide hm">
   <button class="go" data-a="tab" data-id="eng"><b>Study</b><span>${x.eng?.fin?'완료':doneN(d,x.eng||{})+' / '+flow(d).length}</span></button>
   <div>${h('day','To do')}<ul>${r.map(i=>li(x.r?.[i.id],'rt','rted',i,dayTxt(i.days))).join('')}${t.map(i=>li(i.done,'tk','tked',i)).join('')}</ul>
    <form class="add" data-f="task"><input id="task" placeholder="할 일" aria-label="할 일" value="${V('task')}" autocomplete="off" maxlength="200"><button class="b">추가</button></form></div>
   <div class="mo">${(([I,O])=>`<h2><button data-a="tab" data-id="money"><span>남은 돈</span><b>${won(I-O)}</b></button></h2><p class="lft"><span>${+m.slice(5)}월 수입</span><b>${won(I)}</b></p><p class="lft"><span>${+m.slice(5)}월 지출</span><b>${won(O)}</b></p>`)(mTot(m))}${wkB()&&(wkOf(d)==wkOf(today)||d==day0())?wkNow():''}<div class="io2" role="group" aria-label="무엇을 적을지">${[['out','지출'],['in','수입']].map(([k,l])=>`<button data-a="hk" data-id="${k}" aria-pressed="${(U.hk||'out')==k}">${l}</button>`).join('')}</div>${mForm(U.hk||'out')}</div>
-  <div>${h('year',+m.slice(5)+'월 계획')}${monGoals(m)}</div>
+  <div class="calp"><div class="hd ch"><h2>${+U.ym.slice(5)}월 스케줄</h2><span class="mv"><button data-a="calm" data-id="-1" aria-label="이전 달">&#9664;&#xFE0E;</button><button data-a="calm" data-id="1" aria-label="다음 달">&#9654;&#xFE0E;</button></span></div>${calBox()}</div>
   </section>`}},
 day(){if(U.sub=='cal')return calView();const d=U.date,x=day(d),r=routs(d),t=items(x.t).sort((a,b)=>a.at-b.at),p=prog(d),mon=addD(d,-((dt(d).getDay()+6)%7)),ev=events(d.slice(0,7)).filter(e=>e.date==d);
   const y=addD(d,-1),left=d==today?items(day(y).t).filter(i=>!i.done&&!i.moved):[];
@@ -2105,11 +2106,12 @@ const setOf=d=>{const s=day(d).eng?.set;if(s?.lines?.length)return s;
 /* 그리기 */
 /* 월 전체 스케줄: 약속과 요일을 정한 주간 계획을 달력 한 장에 모아 보여준다 */
 const wkOn=d=>{const w=(dt(d).getDay()+6)%7;return items(G('week-'+addD(d,-w)).items).filter(i=>i.w!==''&&i.w!=null&&+i.w==w).sort((a,b)=>a.at-b.at)};
-const calView=()=>{const m=U.ym,f=m+'-01',n=new Date(+m.slice(0,4),+m.slice(5),0).getDate(),b=(dt(f).getDay()+6)%7,E=events(m),s=U.sel.slice(0,7)==m?U.sel:'',t=day0(),
+const calBox=()=>{const m=U.ym,f=m+'-01',n=new Date(+m.slice(0,4),+m.slice(5),0).getDate(),b=(dt(f).getDay()+6)%7,E=events(m),s=U.sel.slice(0,7)==m?U.sel:'',t=day0(),
   c=Array.from({length:n},(_,i)=>{const d=m+'-'+pad(i+1),l=[...E.filter(e=>e.date==d).map(e=>[e.title,'']),...wkOn(d).map(i=>[i.text,'k'])],q=l.length>3?2:3;return`<button data-a="calday" data-id="${d}" class="${d==t?'now':''}" aria-pressed="${d==s}" aria-label="${md(d)}, ${l.length?l.map(x=>esc(x[0])).join(', '):'일정 없음'}"><b>${i+1}</b>${l.slice(0,q).map(x=>`<i class="${x[1]}">${esc(x[0])}</i>`).join('')}${l.length>q?`<i class="k">+${l.length-q}</i>`:''}</button>`}).join('');
   const se=s?E.filter(e=>e.date==s):[],sw=s?wkOn(s):[];
-  return{h:m.slice(2).replace('-','.'),s:'',q:0,mv:m==bm()?'':today<START?'1월':'이번 달',b:`<section class="wide calp"><p class="bk"><button class="b" data-a="calback">← Today</button></p><div class="cwd" aria-hidden="true">${[...'월화수목금토일'].map(x=>`<span>${x}</span>`).join('')}</div><div class="cgr">${'<span></span>'.repeat(b)}${c}</div>
-  ${s?`<div class="hd"><h2>${md(s)}</h2><button class="g" data-a="evadd" data-id="${s}">추가</button></div>${evs(se)}${sw.length?`<ul>${sw.map(i=>`<li class="${i.done?'off':''}"><button class="tx" data-a="goday" data-id="${s}">${esc(i.text)}<small>주간 계획</small></button></li>`).join('')}</ul>`:''}${se.length||sw.length?'':'<p class="mut">일정이 없어요</p>'}`:''}</section>`}};
+  return`<div class="cwd" aria-hidden="true">${[...'월화수목금토일'].map(x=>`<span>${x}</span>`).join('')}</div><div class="cgr">${'<span></span>'.repeat(b)}${c}</div>
+  ${s?`<div class="hd"><h2>${md(s)}</h2><button class="g" data-a="evadd" data-id="${s}">추가</button></div>${evs(se)}${sw.length?`<ul>${sw.map(i=>`<li class="${i.done?'off':''}"><button class="tx" data-a="goday" data-id="${s}">${esc(i.text)}<small>주간 계획</small></button></li>`).join('')}</ul>`:''}${se.length||sw.length?'':'<p class="mut">일정이 없어요</p>'}`:''}`};
+const calView=()=>({h:U.ym.slice(2).replace('-','.'),s:'',q:0,mv:U.ym==bm()?'':today<START?'1월':'이번 달',b:`<section class="wide calp"><p class="bk"><button class="b" data-a="calback">← Today</button></p>${calBox()}</section>`});
 function render(){
   const v=VIEW[U.tab](),a=document.activeElement,k=a&&$('view').contains(a)?{id:a.id,a:a.dataset.a,d:a.dataset.id,s:a.selectionStart,e:a.selectionEnd}:null;
   $('prog').style.display=U.tab=='eng'?'none':'';
@@ -2169,6 +2171,7 @@ pic(id,b){U.bk=G('board-'+b.dataset.m).items[id].kind||'';A.tab('board')},
 tab(id,b){stopLoop();moSave();U.mo='';const hd=U.tab=='home'&&b&&$('view').contains(b)?U.date:'';U.tab=id;U.sub=U.hk=U.ln='';if(id=='day'||id=='home')U.date=hd||day0();if(id=='money'&&hd)U.my=hd.slice(0,7);if(id=='home'){U.ym=U.my=bm();delete U.dr.pdate}if(id=='eng')openEng();render();scrollTo(0,0)},
 goday(id){U.date=id;U.tab='day';U.sub='';render();scrollTo(0,0)},
 cal(){U.sub='cal';U.ym=U.date.slice(0,7);U.sel=U.date;render();scrollTo(0,0)},
+calm(id){U.ym=addM(U.ym,+id);U.sel=U.ym==U.date.slice(0,7)?U.date:'';render()},
 calday(id){U.sel=id;render()},
 calback(){if(U.sel.slice(0,7)==U.ym)U.date=U.sel;U.sub='';render();scrollTo(0,0)},
 mv(id){const n=+id,t=U.tab;if(t=='day'&&U.sub=='cal'){U.ym=n?addM(U.ym,n):bm();U.sel=U.ym==bm()?day0():U.ym+'-01';render();return}if(t=='day'||t=='home')U.date=n?addD(U.date,n):today;if(t=='month'){U.ym=n?addM(U.ym,n):today.slice(0,7);if(!n)U.sel=today}if(t=='money'){U.my=n?addM(U.my,n):bm();delete U.dr.pdate}if(t=='year')U.yr=n?U.yr+n:+today.slice(0,4);render()},
@@ -2177,7 +2180,7 @@ rted(id){const r=one('routines','items',id);ask('수정',[txt(r.text),{k:'days',
 tk(id){setDay(U.date,{t:{[id]:{done:!day(U.date).t[id].done}}})},
 tked(id){const d=U.date,i=day(d).t[id];ask('수정',[txt(i.text),{k:'date',l:'날짜',t:'date',v:d,r:1}],o=>{if(o.date==d)setDay(d,{t:{[id]:{text:o.text}}});else{setDay(d,{t:{[id]:null}});setDay(o.date,{t:{[id]:{...i,text:o.text}}});0}},()=>drop('days-'+d.slice(0,7),v=>({d:{[d.slice(8)]:{t:{[id]:v}}}}),i))},
 carry(){const y=addD(today,-1);for(const i of items(day(y).t).filter(i=>!i.done&&!i.moved)){setDay(y,{t:{[i.id]:{moved:true}}});setDay(today,{t:{[uid()]:{text:i.text,done:false,at:Date.now()}}})}},
-evadd(d){evForm({date:d},o=>{U.sel=o.date;if(U.sub=='cal')U.ym=o.date.slice(0,7);patch('month-'+o.date.slice(0,7),{events:{[uid()]:o}})})},
+evadd(d){evForm({date:d},o=>{U.sel=o.date;if(U.sub=='cal'||U.tab=='home')U.ym=o.date.slice(0,7);patch('month-'+o.date.slice(0,7),{events:{[uid()]:o}})})},
 eved(id,b){const m='month-'+b.dataset.m,e=raw(one(m,'events',id));evForm(e,o=>{const n='month-'+o.date.slice(0,7);if(n!=m)patch(m,{events:{[id]:null}});patch(n,{events:{[id]:o}})},()=>drop(m,v=>({events:{[id]:v}}),e))},
 mg(id,b){const d='month-'+b.dataset.g;patch(d,{goals:{[id]:{done:!G(d).goals[id].done}}})},
 mged(id,b){const d='month-'+b.dataset.g,g=raw(one(d,'goals',id));ask('수정',[txt(g.text)],o=>patch(d,{goals:{[id]:o}}),()=>drop(d,v=>({goals:{[id]:v}}),g))},
