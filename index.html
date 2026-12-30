@@ -2,7 +2,7 @@
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>jungmin</title>
-<meta name="build" content="bfb9e706e917">
+<meta name="build" content="9a03b38a964f">
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-title" content="jungmin">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1885,6 +1885,8 @@ main .go:hover,main .go:hover *{color:var(--ink)}
 .cs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 26px}.cs p{margin:0;background:var(--soft);border-radius:20px;padding:16px 18px;display:grid;gap:5px;min-width:0}.cs span{font-size:13px;color:var(--mut)}.cs b{font-size:21px;font-weight:400;letter-spacing:-.045em;white-space:nowrap}.cs+.sub{margin:-10px 0 18px}
 .cr{display:grid;grid-template-columns:minmax(0,1fr) auto 96px;grid-template-columns:minmax(0,1fr) 78px 94px;align-items:center;width:100%;min-height:62px;padding:10px 0;border-bottom:1px solid var(--line);border-radius:0;text-align:right;font-variant-numeric:tabular-nums}.cr span{text-align:left;font-size:16px;line-height:1.35;overflow-wrap:anywhere}.cr small{display:block;font-size:13px;color:var(--mut);margin-top:2px}.cr i{font-style:normal;font-size:15px;color:var(--mut)}.cr b{font-size:16px;font-weight:500;letter-spacing:-.02em}.cr.off{opacity:.45}
 .cr.ch0{min-height:0;padding:0 0 9px;border-bottom:1px solid var(--ink)}.ch0 span,.ch0 i,.ch0 b{font-size:13px;font-weight:400;color:var(--mut)}.cd .sa{margin-top:16px}@media(max-width:359px){.cs b{font-size:18px}.cs p{padding:14px}.cr{grid-template-columns:minmax(0,1fr) 68px 84px}.cr b{font-size:15px}.cr i{font-size:14px}}
+.pl p{display:grid;grid-template-columns:1fr auto 118px;align-items:center;margin:0;min-height:50px;border-bottom:1px solid var(--line);font-size:16px;font-variant-numeric:tabular-nums}.pl i{font-style:normal;font-size:13px;color:var(--mut)}.pl b{font-weight:500;text-align:right;letter-spacing:-.02em}.pl .nx{background:var(--tint);border:0;border-radius:14px;margin:0 -14px;padding:0 14px}.cd .ih{margin:40px 0 12px}
+main .pl p,main .pl b,main .pl span{color:var(--ink)}
 </style>
 <div id="stat" role="status"></div>
 <main id="view"></main>
@@ -2011,15 +2013,15 @@ const cdPlan=v=>{const P={},put=(m,k,n)=>{if(n>0){(P[m]=P[m]||{i:0,o:0,f:0})[k]+
   let B=v.amount||0;if(v.rv>0)for(let k=0,m=m0;k<12&&B>0;k++,m=addM(m,1)){const p=v.re&&m>=v.re.slice(0,7)?B:Math.min(B,Math.ceil(B*v.rv/100));put(m,'o',p);put(m,'f',Math.floor(B*(v.rr||0)/1200));B-=p}else put(m0,'o',B);
   return P};
 const cdTab=L=>{const P={};for(const v of L)for(const[m,x]of Object.entries(cdPlan(v))){const p=P[m]=P[m]||{i:0,o:0,f:0};for(const k in x)p[k]+=x[k]}
-  const M=Object.keys(P).sort().slice(0,12),w=n=>n?n.toLocaleString('ko-KR'):'-',F=M.some(m=>P[m].f),sum=x=>x.i+x.o+x.f;
-  return M.length?{m:M[0],n:sum(P[M[0]]),h:`<h2 class="ih"><span>달마다 낼 돈</span></h2><table><thead><tr><th>달</th><th>일시불</th><th>할부</th>${F?'<th>이자</th>':''}<th>합계</th></tr></thead><tbody>${M.map((m,i)=>`<tr${i?'':' class="nx"'}><td>${m.slice(2).replace('-','.')}</td><td>${w(P[m].o)}</td><td>${w(P[m].i)}</td>${F?`<td>${w(P[m].f)}</td>`:''}<td>${w(sum(P[m]))}</td></tr>`).join('')}</tbody></table>`}:null};
+  const M=Object.keys(P).sort().slice(0,12),w=n=>n?n.toLocaleString('ko-KR'):'-',sum=x=>x.i+x.o+x.f;
+  return M.length?{m:M[0],n:sum(P[M[0]]),h:`<h2 class="ih"><span>달마다 낼 돈</span></h2><div class="pl">${M.map((m,i)=>`<p${i?'':' class="nx"'}><span>${i&&m.slice(5)!='01'?'':m.slice(0,4)+'년 '}${+m.slice(5)}월</span><i>${P[m].f?'이자 '+w(P[m].f):''}</i><b>${won(sum(P[m]))}</b></p>`).join('')}</div>`}:null};
 /* 카드 목록: 이름, 다음에 낼 돈, 남은 금액을 세로줄로 맞춘다 */
 const cdSum=(T,n)=>`<div class="cs"><p><span>${T?+T.m.slice(5)+'월에 낼 돈':'낼 돈'}</span><b>${won(T?T.n:0)}</b></p><p><span>남은 금액</span><b>${won(n)}</b></p></div>`;
 const cdRow=(at,name,sub,n,left,off)=>`<button class="cr${off?' off':''}" ${at}><span>${name}${sub?`<small>${sub}</small>`:''}</span><i>${n?n.toLocaleString('ko-KR'):'-'}</i><b>${left.toLocaleString('ko-KR')}</b></button>`;
 const cdHead=(l,T)=>`<div class="cr ch0" aria-hidden="true"><span>${l}</span><i>${T?+T.m.slice(5)+'월':''}</i><b>남은 금액</b></div>`;
 const cardBox=()=>{const l=debts(),T=cdTab(l);return`<div class="loan sc cd">${cdSum(T,add(l,cdLeft))}${l.length?cdHead('카드',T):''}${l.map(v=>{const x=T&&cdPlan(v)[T.m];return cdRow(`data-a="lngo" data-id="${esc(v.id)}"`,esc(v.text),v.rv?'리볼빙':'',x?x.i+x.o+x.f:0,cdLeft(v))}).join('')}<p class="sa"><button class="b" data-a="cdadd">카드 추가</button></p>${T?T.h:''}</div>`};
 const cardPage=v=>{const l=insts(v).map(i=>[i,inOf(i,v.day)]).sort((a,b)=>!a[1].left-!b[1].left),T=cdTab([v]),x=T&&cdPlan(v)[T.m];return`<div class="loan sc cd">${cdSum(T,cdLeft(v))}${v.day||v.rv?`<p class="sub"><span>${[v.day?`매달 ${v.day}일 결제`:'',v.rr?`리볼빙 이자 연 ${v.rr}%`:'',v.re?`약정 ${v.re.slice(2).replaceAll('-','.')}까지`:''].filter(Boolean).join(' · ')}</span></p>`:''}
-  ${cdHead('내용',T)}${cdRow(`data-a="cded" data-id="${esc(v.id)}"`,v.rv?'리볼빙':'일시불',v.rv?`매달 ${v.rv}%`:'',x?x.o+x.f:0,v.amount||0)}${l.map(([i,o])=>cdRow(`data-a="ined" data-id="${esc(v.id)}" data-k="${esc(i.id)}"`,esc(i.text),o.left?`${i.n}개월 중 ${o.k}번 냄`:'다 냈어요',T&&o.nm<=T.m?o.next:0,o.left,!o.left)).join('')}<p class="sa"><button class="b" data-a="inadd" data-id="${esc(v.id)}">할부 추가</button></p>${T?T.h:''}</div>`};
+  ${l.length?cdHead('내용',T):''}${!l.length||!v.amount?'':cdRow(`data-a="cded" data-id="${esc(v.id)}"`,v.rv?'리볼빙':'일시불',v.rv?`매달 ${v.rv}%`:'',x?x.o+x.f:0,v.amount||0)}${l.map(([i,o])=>cdRow(`data-a="ined" data-id="${esc(v.id)}" data-k="${esc(i.id)}"`,esc(i.text),o.left?`${i.n}개월 중 ${o.k}번 냄`:'다 냈어요',T&&o.nm<=T.m?o.next:0,o.left,!o.left)).join('')}${T?T.h:''}<p class="sa"><button class="b" data-a="inadd" data-id="${esc(v.id)}">할부 추가</button></p></div>`};
 const inForm=(v,day,ok,del)=>{const t=today.slice(0,7),c=v.n?inOf(v,day):{k:0,nm:day&&t+'-'+pad(day)>=today?t:addM(t,1)};ask('할부',[txt(v.text,'무엇을 샀는지'),{k:'total',l:'전체 금액',t:'money',v:v.total||0,r:1},{k:'n',l:'몇 개월',t:'number',v:v.n||'',r:1},{k:'p',l:'이미 낸 횟수 (없으면 0)',t:'number',v:c.k},{k:'nx',l:'다음에 내는 달',t:'month',v:c.nm,r:1}],o=>{o.n=Math.max(1,Math.min(60,Math.round(+o.n)||1));o.p=Math.max(0,Math.min(o.n,Math.round(+o.p)||0));o.total=+o.total||0;ok(o)},del)};
 const cdForm=(v,ok,del)=>ask('카드 대금',[txt(v.text,'카드 이름'),{k:'amount',l:'일시불 남은 금액 (할부는 빼고)',t:'money',v:v.amount||0},{k:'day',l:'결제일 (선택)',t:'number',v:v.day||''},{k:'rv',l:'리볼빙 결제 비율 % (안 하면 비워두기)',v:v.rv||''},{k:'rr',l:'리볼빙 이자율, 연 % (선택)',v:v.rr||''},{k:'re',l:'리볼빙 약정이 끝나는 날 (연장하면 비워두기)',t:'date',v:v.re||''}],o=>{for(const k of['rv','rr'])o[k]=Math.max(0,Math.min(100,parseFloat(String(o[k]).replace(',','.').replace(/[^\d.]/g,''))||0));o.day=Math.max(0,Math.min(31,Math.round(+o.day)||0));o.amount=+o.amount||0;ok(o)},del);
 const saves=()=>items(G('settings').save).sort((a,b)=>a.c-b.c);
