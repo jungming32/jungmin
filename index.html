@@ -2,7 +2,7 @@
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>jungmin</title>
-<meta name="build" content="bc7242a5c479">
+<meta name="build" content="57518ace428d">
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-title" content="jungmin">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2331,7 +2331,7 @@ function mount(){if(innerWidth<860)$('sk').style.setProperty('--top',Math.round(
  if(shown!==bk){I.innerHTML='';shown=bk}
  if((!VW[bk]||VW[bk].auto)&&!drag){VW[bk]=fit(P);if(!P.length)VW[bk].auto=1}
  const old=new Map([...I.children].map(e=>[e.dataset.id,e]));
- for(const i of P){let e=old.get(i.id);old.delete(i.id);if(!e){e=document.createElement('div');e.className='pz';e.dataset.id=i.id;e.tabIndex=0;e.setAttribute('role','button');e.innerHTML=img(i)+'<i></i>';I.append(e)}e.dataset.m=i.m;e.style.zIndex=P.indexOf(i)+1;if(drag?.el!=e)lay(e,i)}
+ for(const i of P){let e=old.get(i.id);old.delete(i.id);if(!e){e=document.createElement('div');e.className='pz';e.dataset.id=i.id;e.tabIndex=0;e.setAttribute('role','button');e.innerHTML=img(i)+'<i></i>';I.append(e)}else{const g=e.querySelector('img'),u=src(i);if(g&&g.getAttribute('src')!=u)g.src=u}e.dataset.m=i.m;e.style.zIndex=P.indexOf(i)+1;if(drag?.el!=e)lay(e,i)}
  old.forEach(e=>e.remove());look();
  let m=$('sk').querySelector('.empty');if(P.length)m?.remove();else if(!m)$('sk').insertAdjacentHTML('beforeend','<p class="empty">사진을 올려보세요</p>')}
 /* 새 사진은 지금 보고 있는 곳 가운데쯤에 툭 놓는다 */
