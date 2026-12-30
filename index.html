@@ -2,7 +2,7 @@
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>jungmin</title>
-<meta name="build" content="71c2ca822798">
+<meta name="build" content="b75a8e563a28">
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-title" content="jungmin">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2106,7 +2106,7 @@ home(){if(U.hd!=U.date){U.hd=U.date;U.ym=U.date.slice(0,7);U.sel=U.date}const d=
   <div><h2>To do</h2><ul>${r.map(i=>li(x.r?.[i.id],'rt','rted',i,dayTxt(i.days))).join('')}${t.map(i=>li(i.done,'tk','tked',i)).join('')}</ul>
    ${left.length?`<p style="margin-top:10px"><button class="g" data-a="carry">어제 못 한 일 ${left.length}개 가져오기</button></p>`:''}
    <form class="add" data-f="task"><input id="task" placeholder="할 일" aria-label="할 일" value="${V('task')}" autocomplete="off" maxlength="200"><select id="rep" aria-label="반복">${['한 번','매일','평일','주말'].map((o,i)=>`<option value="${i}" ${U.dr.rep==i?'selected':''}>${o}</option>`).join('')}</select><button class="b">추가</button></form></div>
-  <div class="mo">${(([I,O])=>`<h2><button data-a="tab" data-id="money"><span>${+m.slice(5)}월 수지</span><b>${won(I-O)}</b></button></h2><p class="lft"><span>${+m.slice(5)}월 수입</span><b>${won(I)}</b></p><p class="lft"><span>${+m.slice(5)}월 지출</span><b>${won(O)}</b></p>`)(mTot(m))}${wkB()&&(wkOf(d)==wkOf(today)||d==day0())?wkNow():''}<div class="io2" role="group" aria-label="무엇을 적을지">${[['out','지출'],['in','수입']].map(([k,l])=>`<button data-a="hk" data-id="${k}" aria-pressed="${(U.hk||'out')==k}">${l}</button>`).join('')}</div>${mForm(U.hk||'out')}</div>
+  <div class="mo">${(([I,O])=>`<h2><button data-a="tab" data-id="money"><span>${+m.slice(5)}월 잔액</span><b>${won(I-O)}</b></button></h2><p class="lft"><span>${+m.slice(5)}월 수입</span><b>${won(I)}</b></p><p class="lft"><span>${+m.slice(5)}월 지출</span><b>${won(O)}</b></p>`)(mTot(m))}${wkB()&&(wkOf(d)==wkOf(today)||d==day0())?wkNow():''}<div class="io2" role="group" aria-label="무엇을 적을지">${[['out','지출'],['in','수입']].map(([k,l])=>`<button data-a="hk" data-id="${k}" aria-pressed="${(U.hk||'out')==k}">${l}</button>`).join('')}</div>${mForm(U.hk||'out')}</div>
   <div class="calp"><div class="hd ch"><h2>${+U.ym.slice(5)}월 스케줄</h2><span class="mv"><button data-a="calm" data-id="-1" aria-label="이전 달">&#9664;&#xFE0E;</button><button data-a="calm" data-id="1" aria-label="다음 달">&#9654;&#xFE0E;</button></span></div>${calBox()}</div>
   </section>`}},
 year(){const M=U.mo&&G('memo').items?.[U.mo];if(M)return{h:M.title,s:'',q:0,b:`<section class="wide sb memo"><p class="bk"><button class="b" data-a="moback" aria-label="Plan으로">${ARW}</button><strong>${esc(M.title)}</strong><button class="b" data-a="moed" data-id="${esc(U.mo)}">수정</button></p><textarea id="mo-${esc(U.mo)}" data-memo="${esc(U.mo)}" aria-label="${esc(M.title)} 내용" placeholder="내용을 적어주세요">${V('mo-'+U.mo,M.text)}</textarea></section>`};
@@ -2124,7 +2124,7 @@ money(){const m=U.my,[I,O]=mTot(m),y=m.slice(0,4),ms=Array.from({length:12},(_,i
   if(U.sub)return{h:SUBN[U.sub],s:'',q:0,...(U.sub=='fix'?{mv:m==bm()?'':today<START?'1월':'이번 달'}:{}),b:`<section class="wide io sb"><p class="bk"><button class="b" data-a="sub" data-id="" aria-label="Money로">${ARW}</button><strong>${SUBN[U.sub]}</strong></p>${U.sub=='fix'?fixBox(m):U.sub=='save'?saveBox():U.sub=='card'?cardBox():loanBox(m)}</section>`};
   const f=add(recRows(m,'out'),v=>v.n),ls=add(loans(),lnLeft),d=add(spends(m).filter(t=>lnFor(t.memo)),t=>t.part),lf=O-d,fl=fixLeft(m),cl=debts().map(v=>[v,cdAll(cdPlan(v)[m])]).filter(v=>v[1]>0),cs=add(cl,v=>v[1]);
   return{h:m.slice(2).replace('-','.'),s:'',q:I?Math.max(0,1-O/I):0,mv:m==bm()?'':today<START?'1월':'이번 달',b:`<section class="wide io">
-  <div class="tp"><p class="lf"><span>${+m.slice(5)}월 수지</span><b>${won(I-O)}</b></p></div>
+  <div class="tp"><p class="lf"><span>${+m.slice(5)}월 잔액</span><b>${won(I-O)}</b></p></div>
   <div class="loan due1"><h2><span>${+m.slice(5)}월 납부 예정</span><b>${won(fl+cs)}</b></h2>
   ${cl.length?`<button class="ln sm" data-a="sub" data-id="card"><span>카드 결제</span><b>${won(cs)}</b></button><div class="cdl">${cl.map(([v,n])=>`<button data-a="cdgo" data-id="${esc(v.id)}"><span>${esc(v.text)}</span><b>${won(n)}</b></button>`).join('')}</div>`:''}<button class="ln sm" data-a="sub" data-id="fix"><span>고정비</span><b>${f&&!fl?'납부 완료':won(fl)}</b></button></div>
   <div class="loan bal1"><h2><span>잔액 현황</span></h2><button class="ln sm" data-a="sub" data-id="loan"><span>대출 잔액</span><b>${won(ls)}</b></button><button class="ln sm" data-a="sub" data-id="card"><span>카드 잔액</span><b>${won(add(debts(),cdLeft))}</b></button><button class="ln sm" data-a="sub" data-id="save"><span>저축 잔액</span><b>${won(add(saves(),svNow))}</b></button></div>
