@@ -2,7 +2,7 @@
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>jungmin</title>
-<meta name="build" content="99da3e86831b">
+<meta name="build" content="266e8994c2bb">
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-title" content="jungmin">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1880,6 +1880,7 @@ main .go:hover,main .go:hover *{color:var(--ink)}
 .wkh .mv button{color:var(--ink)}
 .ln.sm small{font-size:13px;color:var(--mut);margin-left:9px}
 @media(min-width:860px){.tp .ic{grid-template-columns:1fr 1fr!important}}
+.loan .ih{margin-top:34px}.ln.in2 small{display:block;margin:3px 0 0}main .ln.in2{padding:11px 0!important;height:auto;min-height:66px}.ln.off{opacity:.45}
 </style>
 <div id="stat" role="status"></div>
 <main id="view"></main>
@@ -1996,8 +1997,15 @@ const lnPlan=l=>{const R=lnRun(l),o=[];let n=R.left,last=R.last;const dd=lnFix(l
 const lnPage=id=>{const v=one('settings','loan',id);if(!v)return'';const io=/^[ic]$/.test(v.pay),P=io?{left:lnLeft({...v,id}),o:[]}:lnPlan({...v,id}),nx=P.o.find(x=>!x.done),fu=P.o.filter(x=>!x.done),w=n=>n.toLocaleString('ko-KR');return`<div class="loan sc"><h2><span>남은 금액</span><b>${won(P.left)}</b></h2><span class="tr"><i style="width:${pct(v.amount-P.left,v.amount)}%"></i></span><p class="sub"><span>${v.due?`만기 ${v.due.slice(2).replaceAll('-','.')} · ${dueT(v.due)}`:''}</span><span>${[v.pay=='i'?'이자만':v.pay=='c'?'쓴 만큼 이자':'',v.rate?'금리 '+v.rate+'%':''].filter(Boolean).join(' · ')}</span></p>${fu.length?`<p class="lft"><span>다음 납부 ${+nx.d.slice(5,7)}월 ${+nx.d.slice(8)}일</span><b>${won(nx.q+nx.it)}</b></p><p class="lft"><span>앞으로 낼 이자</span><b>${won(add(fu,x=>x.it))}</b></p>`:''}${P.o.length?`<table><thead><tr><th>날짜</th><th>원금</th><th>이자</th><th>남은 금액</th></tr></thead><tbody>${P.o.map(x=>`<tr class="${x.done?'done':x==nx?'nx':''}"><td>${x.d.slice(2).replaceAll('-','.')}</td><td>${w(x.q)}</td><td>${w(x.it)}</td><td>${w(x.n)}</td></tr>`).join('')}</tbody></table>`:''}${fu.length||io?'':P.left?`<p class="mut">고정비에 "${esc(v.text)}"로 매달 갚는 금액을 적으면 스케줄이 나와요.</p>`:''}</div>`};
 /* 적금·목돈: base 는 at 시점에 모여 있던 돈. 매달 넣는 날이 지나면 저절로 는다. 금액을 고치면 그때부터 다시 센다 */
 const debts=()=>items(G('settings').debt).sort((a,b)=>a.c-b.c);
-const cardBox=()=>{const l=debts();return`<div class="loan"><h2><span>남은 금액</span><b>${won(add(l,v=>v.amount))}</b></h2>${l.map(v=>`<button class="ln sm" data-a="cded" data-id="${esc(v.id)}"><span>${esc(v.text)}${v.day?`<small>매달 ${v.day}일</small>`:''}</span><b>${won(v.amount)}</b></button>`).join('')}<p class="sa"><button class="b" data-a="cdadd">카드 추가</button></p></div>`};
-const cdForm=(v,ok,del)=>ask('카드 대금',[txt(v.text,'카드 이름'),{k:'amount',l:'남은 금액',t:'money',v:v.amount||0},{k:'day',l:'결제일 (선택)',t:'number',v:v.day||''}],o=>{o.day=Math.max(0,Math.min(31,Math.round(+o.day)||0));o.amount=+o.amount||0;ok(o)},del);
+/* 할부: 결제일이 지날 때마다 한 달치씩 저절로 줄어든다. 나누어떨어지지 않는 돈은 첫 달에 붙는다 */
+const inOf=(i,day)=>{const per=Math.floor(i.total/i.n),one1=i.total-per*(i.n-1);let k=0;for(;k<i.n;k++){const m=addM(i.s,k),z=new Date(+m.slice(0,4),+m.slice(5),0).getDate();if(m+'-'+pad(Math.min(day||31,z))>=today)break}return{k,left:k?per*(i.n-k):i.total,next:k<i.n?(k?per:one1):0,nm:addM(i.s,k),end:addM(i.s,i.n-1)}};
+const insts=v=>items(v.inst).sort((a,b)=>a.c-b.c), cdLeft=v=>(v.amount||0)+add(insts(v),i=>inOf(i,v.day).left);
+const cardBox=()=>{const l=debts();return`<div class="loan"><h2><span>남은 금액</span><b>${won(add(l,cdLeft))}</b></h2>${l.map(v=>`<button class="ln sm" data-a="lngo" data-id="${esc(v.id)}"><span>${esc(v.text)}</span><b>${won(cdLeft(v))}</b></button>`).join('')}<p class="sa"><button class="b" data-a="cdadd">카드 추가</button></p></div>`};
+const cardPage=v=>{const l=insts(v).map(i=>[i,inOf(i,v.day)]).sort((a,b)=>!a[1].left-!b[1].left);return`<div class="loan"><h2><span>남은 금액</span><b>${won(cdLeft(v))}</b></h2>${v.day?`<p class="sub"><span>매달 ${v.day}일 결제</span></p>`:''}
+  <button class="ln sm" data-a="cded" data-id="${esc(v.id)}"><span>일시불</span><b>${won(v.amount||0)}</b></button>
+  <h2 class="ih"><span>할부</span><b>${won(add(l,x=>x[1].left))}</b></h2>${l.map(([i,o])=>`<button class="ln sm in2${o.left?'':' off'}" data-a="ined" data-id="${esc(v.id)}" data-k="${esc(i.id)}"><span>${esc(i.text)}<small>${o.left?`${i.n}개월 중 ${o.k}번 냄 · ${+o.nm.slice(5)}월에 ${won(o.next)}`:'다 냈어요'}</small></span><b>${won(o.left)}</b></button>`).join('')}<p class="sa"><button class="b" data-a="inadd" data-id="${esc(v.id)}">할부 추가</button></p></div>`};
+const inForm=(v,ok,del)=>ask('할부',[txt(v.text,'무엇을 샀는지'),{k:'total',l:'전체 금액',t:'money',v:v.total||0,r:1},{k:'n',l:'몇 개월',t:'number',v:v.n||'',r:1},{k:'s',l:'처음 내는 달',t:'month',v:v.s||bm(),r:1}],o=>{o.n=Math.max(1,Math.min(60,Math.round(+o.n)||1));o.total=+o.total||0;ok(o)},del);
+const cdForm=(v,ok,del)=>ask('카드 대금',[txt(v.text,'카드 이름'),{k:'amount',l:'일시불 남은 금액 (할부는 빼고)',t:'money',v:v.amount||0},{k:'day',l:'결제일 (선택)',t:'number',v:v.day||''}],o=>{o.day=Math.max(0,Math.min(31,Math.round(+o.day)||0));o.amount=+o.amount||0;ok(o)},del);
 const saves=()=>items(G('settings').save).sort((a,b)=>a.c-b.c);
 const svDay=(v,m)=>m+'-'+pad(Math.min(v.day||1,new Date(+m.slice(0,4),+m.slice(5),0).getDate()));
 const svOn=(v,m)=>v.mon>0&&m>=v.from&&(!v.due||svDay(v,m)<v.due);
@@ -2059,11 +2067,12 @@ year(){const M=U.mo&&G('memo').items?.[U.mo];if(M)return{h:M.title,s:'',q:0,b:`<
 money(){const m=U.my,[I,O]=mTot(m),y=m.slice(0,4),ms=Array.from({length:12},(_,i)=>{const q=y+'-'+pad(i+1);return[q,...(q>bm()?[0,0]:mTot(q))]}),mx=Math.max(1,...ms.flatMap(v=>v.slice(1)));
   const S1=U.sub=='save'&&G('settings').save?.[U.ln]&&one('settings','save',U.ln);if(S1)return{h:S1.text,s:'',q:0,b:`<section class="wide io sb"><p class="bk"><button class="b" data-a="sub" data-id="save">← 모은 돈</button><button class="b" data-a="sved" data-id="${esc(U.ln)}">수정</button></p>${svPage(S1)}</section>`};
   const L1=U.sub=='loan'&&G('settings').loan?.[U.ln]&&one('settings','loan',U.ln);if(L1)return{h:L1.text,s:'',q:0,b:`<section class="wide io sb"><p class="bk"><button class="b" data-a="sub" data-id="loan">← 대출</button><button class="b" data-a="lned" data-id="${esc(U.ln)}">수정</button></p>${lnPage(U.ln)}</section>`};
+  const C1=U.sub=='card'&&G('settings').debt?.[U.ln]&&one('settings','debt',U.ln);if(C1)return{h:C1.text,s:'',q:0,b:`<section class="wide io sb"><p class="bk"><button class="b" data-a="sub" data-id="card">← 카드 대금</button><button class="b" data-a="cded" data-id="${esc(U.ln)}">수정</button></p>${cardPage(C1)}</section>`};
   if(U.sub)return{h:{fix:'고정비',loan:'대출',card:'카드 대금',save:'모은 돈'}[U.sub],s:'',q:0,...(U.sub=='fix'?{mv:m==bm()?'':today<START?'1월':'이번 달'}:{}),b:`<section class="wide io sb"><p class="bk"><button class="b" data-a="sub" data-id="">← Money</button></p>${U.sub=='fix'?fixBox(m):U.sub=='save'?saveBox():U.sub=='card'?cardBox():loanBox(m)}</section>`};
   const f=add(recRows(m,'out'),v=>v.n),ls=add(loans(),lnLeft),d=add(spends(m).filter(t=>lnFor(t.memo)),t=>t.part),lf=O-d;
   return{h:m.slice(2).replace('-','.'),s:'',q:I?Math.max(0,1-O/I):0,mv:m==bm()?'':today<START?'1월':'이번 달',b:`<section class="wide io">
   <div class="tp"><p class="lf"><span>남은 돈</span><b>${won(I-O)}</b></p>
-  <div class="ic"><button data-a="sub" data-id="fix"><span>${f&&!fixLeft(m)?'고정비 모두 나감':'남은 고정비'}</span><b>${won(fixLeft(m)||f)}</b></button><button data-a="sub" data-id="loan"><span>남은 대출</span><b>${won(ls)}</b></button><button data-a="sub" data-id="card"><span>남은 카드 대금</span><b>${won(add(debts(),v=>v.amount))}</b></button><button data-a="sub" data-id="save"><span>모은 돈</span><b>${won(add(saves(),svNow))}</b></button></div></div>
+  <div class="ic"><button data-a="sub" data-id="fix"><span>${f&&!fixLeft(m)?'고정비 모두 나감':'남은 고정비'}</span><b>${won(fixLeft(m)||f)}</b></button><button data-a="sub" data-id="loan"><span>남은 대출</span><b>${won(ls)}</b></button><button data-a="sub" data-id="card"><span>남은 카드 대금</span><b>${won(add(debts(),cdLeft))}</b></button><button data-a="sub" data-id="save"><span>모은 돈</span><b>${won(add(saves(),svNow))}</b></button></div></div>
   <div class="in"><h2><span>${+m.slice(5)}월 수입</span><b>${won(I)}</b></h2>${mForm('in')}${mList([...recRows(m,'in'),...txRows(m,'in')])}</div>
   <div class="out"><h2><span>${+m.slice(5)}월 생활비</span><b>${won(lf)}</b></h2>${m==bm()?wkNow():''}${mForm('out')}${outBox(m)}</div>
   ${kindBox(m)}
@@ -2204,6 +2213,8 @@ sviall(id){U.show['si'+id]=1;render()},
 svie(id,b){const k=b.dataset.k;if(b.dataset.m){U.my=b.dataset.m;A.txed(k);return}const x=G('settings').save[id].in[k],w=o=>({save:{[id]:{in:{[k]:o}}}});ask('넣은 돈',[{k:'n',l:'금액',t:'money',v:x.n,r:1},{k:'d',l:'날짜',t:'date',v:x.d,r:1}],o=>patch('settings',w(o)),()=>drop('settings',w,x))},
 sved(id){const v=one('settings','save',id),w=svNow(v);svForm({...v,id},o=>{if(o.base==w&&(o.day||0)==(v.day||0)&&(o.mon||0)==(v.mon||0))delete o.base;else o.at=Date.now();patch('settings',{save:{[id]:o}})},()=>drop('settings',q=>({save:{[id]:q}}),raw(v)))},
 cdadd(){cdForm({},o=>patch('settings',{debt:{[uid()]:{...o,c:Date.now()}}}))},
+inadd(id){inForm({},o=>patch('settings',{debt:{[id]:{inst:{[uid()]:{...o,c:Date.now()}}}}}))},
+ined(id,b){const k=b.dataset.k,v=raw(G('settings').debt[id].inst[k]),w=q=>({debt:{[id]:{inst:{[k]:q}}}});inForm(v,o=>patch('settings',w(o)),()=>drop('settings',w,v))},
 cded(id){const v=raw(one('settings','debt',id));cdForm(v,o=>patch('settings',{debt:{[id]:o}}),()=>drop('settings',q=>({debt:{[id]:q}}),v))},
 lnadd(){lnForm({},o=>patch('settings',{loan:{[uid()]:o}}))},
 lned(id){const v=raw(one('settings','loan',id));lnForm(v,o=>patch('settings',{loan:{[id]:o}}),()=>drop('settings',q=>({loan:{[id]:q}}),v))},
