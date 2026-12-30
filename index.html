@@ -2,7 +2,7 @@
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>jungmin</title>
-<meta name="build" content="b2281dfcf238">
+<meta name="build" content="541b0c26f1fc">
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-title" content="jungmin">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1881,6 +1881,7 @@ main .go:hover,main .go:hover *{color:var(--ink)}
 .ln.sm small{font-size:13px;color:var(--mut);margin-left:9px}
 @media(min-width:860px){.tp .ic{grid-template-columns:1fr 1fr!important}}
 .loan .ih{margin-top:34px}.ln.in2 small{display:block;margin:3px 0 0}main .ln.in2{padding:11px 0!important;height:auto;min-height:66px}.ln.off{opacity:.45}
+.loan .due{margin:4px 0 12px;font-size:16px}
 </style>
 <div id="stat" role="status"></div>
 <main id="view"></main>
@@ -1998,14 +1999,24 @@ const lnPage=id=>{const v=one('settings','loan',id);if(!v)return'';const io=/^[i
 /* 적금·목돈: base 는 at 시점에 모여 있던 돈. 매달 넣는 날이 지나면 저절로 는다. 금액을 고치면 그때부터 다시 센다 */
 const debts=()=>items(G('settings').debt).sort((a,b)=>a.c-b.c);
 /* 할부: 결제일이 지날 때마다 한 달치씩 저절로 줄어든다. 한 달치는 100원 단위로 끊고 나머지는 첫 달에 붙는다 (현대카드 명세와 같음) */
-const inOf=(i,day)=>{const per=Math.floor(i.total/i.n/100)*100||Math.floor(i.total/i.n),one1=i.total-per*(i.n-1),p=i.nx?Math.min(i.n,i.p||0):0,nx=i.nx||i.s,at=k=>addM(nx,k-p);let k=p;for(;k<i.n;k++){const m=at(k),z=new Date(+m.slice(0,4),+m.slice(5),0).getDate();if(m+'-'+pad(Math.min(day||31,z))>=today)break}return{k,left:k?per*(i.n-k):i.total,next:k<i.n?(k?per:one1):0,nm:at(k)}};
+const inOf=(i,day)=>{const per=Math.floor(i.total/i.n/100)*100||Math.floor(i.total/i.n),one1=i.total-per*(i.n-1),p=i.nx?Math.min(i.n,i.p||0):0,nx=i.nx||i.s,at=k=>addM(nx,k-p);let k=p;for(;k<i.n;k++){const m=at(k),z=new Date(+m.slice(0,4),+m.slice(5),0).getDate();if(m+'-'+pad(Math.min(day||31,z))>=today)break}return{k,per,left:k?per*(i.n-k):i.total,next:k<i.n?(k?per:one1):0,nm:at(k)}};
 const insts=v=>items(v.inst).sort((a,b)=>a.c-b.c), cdLeft=v=>(v.amount||0)+add(insts(v),i=>inOf(i,v.day).left);
-const cardBox=()=>{const l=debts();return`<div class="loan"><h2><span>남은 금액</span><b>${won(add(l,cdLeft))}</b></h2>${l.map(v=>`<button class="ln sm" data-a="lngo" data-id="${esc(v.id)}"><span>${esc(v.text)}</span><b>${won(cdLeft(v))}</b></button>`).join('')}<p class="sa"><button class="b" data-a="cdadd">카드 추가</button></p></div>`};
-const cardPage=v=>{const l=insts(v).map(i=>[i,inOf(i,v.day)]).sort((a,b)=>!a[1].left-!b[1].left);return`<div class="loan"><h2><span>남은 금액</span><b>${won(cdLeft(v))}</b></h2>${v.day?`<p class="sub"><span>매달 ${v.day}일 결제</span></p>`:''}
-  <button class="ln sm" data-a="cded" data-id="${esc(v.id)}"><span>일시불</span><b>${won(v.amount||0)}</b></button>
-  <h2 class="ih"><span>할부</span><b>${won(add(l,x=>x[1].left))}</b></h2>${l.map(([i,o])=>`<button class="ln sm in2${o.left?'':' off'}" data-a="ined" data-id="${esc(v.id)}" data-k="${esc(i.id)}"><span>${esc(i.text)}<small>${o.left?`${i.n}개월 중 ${o.k}번 냄 · ${+o.nm.slice(5)}월에 ${won(o.next)}`:'다 냈어요'}</small></span><b>${won(o.left)}</b></button>`).join('')}<p class="sa"><button class="b" data-a="inadd" data-id="${esc(v.id)}">할부 추가</button></p></div>`};
+/* 앞으로 12달 동안 달마다 낼 돈. 일시불은 다음 결제일에 모두, 리볼빙은 정한 비율만큼 내고 나머지는 이자가 붙어 넘어간다. 새로 쓰는 돈은 넣지 않는다 */
+const cdNext=day=>{const t=today.slice(0,7);return day&&t+'-'+pad(day)>=today?t:addM(t,1)};
+const cdPlan=v=>{const P={},put=(m,k,n)=>{if(n>0){(P[m]=P[m]||{i:0,o:0,f:0})[k]+=n}},m0=cdNext(v.day);
+  for(const i of insts(v)){const o=inOf(i,v.day);for(let k=o.k,m=o.nm;k<i.n;k++,m=addM(m,1))put(m<m0?m0:m,'i',k==o.k?o.next:o.per)}
+  let B=v.amount||0;if(v.rv>0)for(let k=0,m=m0;k<12&&B>0;k++,m=addM(m,1)){const p=Math.min(B,Math.ceil(B*v.rv/100));put(m,'o',p);put(m,'f',Math.floor(B*(v.rr||0)/1200));B-=p}else put(m0,'o',B);
+  return P};
+const cdTab=L=>{const P={};for(const v of L)for(const[m,x]of Object.entries(cdPlan(v))){const p=P[m]=P[m]||{i:0,o:0,f:0};for(const k in x)p[k]+=x[k]}
+  const M=Object.keys(P).sort().slice(0,12),w=n=>n?n.toLocaleString('ko-KR'):'-',F=M.some(m=>P[m].f),sum=x=>x.i+x.o+x.f;
+  return M.length?{m:M[0],n:sum(P[M[0]]),h:`<h2 class="ih"><span>달마다 낼 돈</span></h2><table><thead><tr><th>달</th><th>일시불</th><th>할부</th>${F?'<th>이자</th>':''}<th>합계</th></tr></thead><tbody>${M.map((m,i)=>`<tr${i?'':' class="nx"'}><td>${m.slice(2).replace('-','.')}</td><td>${w(P[m].o)}</td><td>${w(P[m].i)}</td>${F?`<td>${w(P[m].f)}</td>`:''}<td>${w(sum(P[m]))}</td></tr>`).join('')}</tbody></table>`}:null};
+const cdDue=T=>T?`<p class="lft due"><span>${+T.m.slice(5)}월에 낼 돈</span><b>${won(T.n)}</b></p>`:'';
+const cardBox=()=>{const l=debts(),T=cdTab(l);return`<div class="loan sc"><h2><span>남은 금액</span><b>${won(add(l,cdLeft))}</b></h2>${cdDue(T)}${l.map(v=>{const x=T&&cdPlan(v)[T.m],n=x?x.i+x.o+x.f:0;return`<button class="ln sm in2" data-a="lngo" data-id="${esc(v.id)}"><span>${esc(v.text)}<small>${n?`${+T.m.slice(5)}월에 ${won(n)}`:'낼 돈 없음'}${v.rv?` · 리볼빙 ${v.rv}%`:''}</small></span><b>${won(cdLeft(v))}</b></button>`}).join('')}<p class="sa"><button class="b" data-a="cdadd">카드 추가</button></p>${T?T.h:''}</div>`};
+const cardPage=v=>{const l=insts(v).map(i=>[i,inOf(i,v.day)]).sort((a,b)=>!a[1].left-!b[1].left),T=cdTab([v]);return`<div class="loan sc"><h2><span>남은 금액</span><b>${won(cdLeft(v))}</b></h2>${v.day?`<p class="sub"><span>매달 ${v.day}일 결제</span></p>`:''}
+  ${cdDue(T)}<button class="ln sm${v.rv?' in2':''}" data-a="cded" data-id="${esc(v.id)}"><span>${v.rv?`리볼빙<small>달마다 ${v.rv}%씩${v.rr?` · 이자 연 ${v.rr}%`:''}</small>`:'일시불'}</span><b>${won(v.amount||0)}</b></button>
+  <h2 class="ih"><span>할부</span><b>${won(add(l,x=>x[1].left))}</b></h2>${l.map(([i,o])=>`<button class="ln sm in2${o.left?'':' off'}" data-a="ined" data-id="${esc(v.id)}" data-k="${esc(i.id)}"><span>${esc(i.text)}<small>${o.left?`${i.n}개월 중 ${o.k}번 냄 · ${+o.nm.slice(5)}월에 ${won(o.next)}`:'다 냈어요'}</small></span><b>${won(o.left)}</b></button>`).join('')}<p class="sa"><button class="b" data-a="inadd" data-id="${esc(v.id)}">할부 추가</button></p>${T?T.h:''}</div>`};
 const inForm=(v,day,ok,del)=>{const t=today.slice(0,7),c=v.n?inOf(v,day):{k:0,nm:day&&t+'-'+pad(day)>=today?t:addM(t,1)};ask('할부',[txt(v.text,'무엇을 샀는지'),{k:'total',l:'전체 금액',t:'money',v:v.total||0,r:1},{k:'n',l:'몇 개월',t:'number',v:v.n||'',r:1},{k:'p',l:'이미 낸 횟수 (없으면 0)',t:'number',v:c.k},{k:'nx',l:'다음에 내는 달',t:'month',v:c.nm,r:1}],o=>{o.n=Math.max(1,Math.min(60,Math.round(+o.n)||1));o.p=Math.max(0,Math.min(o.n,Math.round(+o.p)||0));o.total=+o.total||0;ok(o)},del)};
-const cdForm=(v,ok,del)=>ask('카드 대금',[txt(v.text,'카드 이름'),{k:'amount',l:'일시불 남은 금액 (할부는 빼고)',t:'money',v:v.amount||0},{k:'day',l:'결제일 (선택)',t:'number',v:v.day||''}],o=>{o.day=Math.max(0,Math.min(31,Math.round(+o.day)||0));o.amount=+o.amount||0;ok(o)},del);
+const cdForm=(v,ok,del)=>ask('카드 대금',[txt(v.text,'카드 이름'),{k:'amount',l:'일시불 남은 금액 (할부는 빼고)',t:'money',v:v.amount||0},{k:'day',l:'결제일 (선택)',t:'number',v:v.day||''},{k:'rv',l:'리볼빙 결제 비율 % (안 하면 비워두기)',v:v.rv||''},{k:'rr',l:'리볼빙 이자율, 연 % (선택)',v:v.rr||''}],o=>{for(const k of['rv','rr'])o[k]=Math.max(0,Math.min(100,parseFloat(String(o[k]).replace(',','.').replace(/[^\d.]/g,''))||0));o.day=Math.max(0,Math.min(31,Math.round(+o.day)||0));o.amount=+o.amount||0;ok(o)},del);
 const saves=()=>items(G('settings').save).sort((a,b)=>a.c-b.c);
 const svDay=(v,m)=>m+'-'+pad(Math.min(v.day||1,new Date(+m.slice(0,4),+m.slice(5),0).getDate()));
 const svOn=(v,m)=>v.mon>0&&m>=v.from&&(!v.due||svDay(v,m)<v.due);
