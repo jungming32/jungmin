@@ -2,7 +2,7 @@
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>jungmin</title>
-<meta name="build" content="84f72d364fda">
+<meta name="build" content="894155745f2c">
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-title" content="jungmin">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1890,8 +1890,10 @@ main .pl p,main .pl b,main .pl span{color:var(--ink)}
 .cs+.sub+.sub{margin:-12px 0 18px}
 main .cr:not(.ch0){min-height:48px;padding:4px 0}main .cr:not(.ch0) span{font-size:15.5px;line-height:1.3}main .cr:not(.ch0) b{font-size:15.5px;letter-spacing:normal}main .cr:not(.ch0) i{font-size:15px}.cr small{font-size:12px;line-height:1.3;margin-top:0}.cr [class=x]{display:inline}main .pl p{min-height:48px;font-size:15.5px}main .pl b{letter-spacing:normal}
 main .cr i,main .cr b{white-space:nowrap}@media(max-width:359px){main .cr{grid-template-columns:minmax(0,1fr) 72px 80px}main .cr:not(.ch0) i{font-size:13.5px}main .cr:not(.ch0) b{font-size:14.5px}}
-main .io .bk:has(strong){display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;position:sticky;top:0;z-index:4;background:var(--bg);margin-bottom:22px}.bk strong{font-size:16px;font-weight:500;text-align:center;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:46vw}.bk:has(strong) .b:first-child{justify-self:start}.bk:has(strong) .b:last-child{justify-self:end}
-@media(max-width:859px){main .io .bk:has(strong){top:47px}}
+/* 뒤로 가기 줄: 화살표 · 제목 · 수정. 메뉴와 내용 사이 한가운데 */
+main .sb .bk{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;height:56px;margin:0;padding:0;position:sticky;top:0;z-index:4;background:var(--bg)}main .bk strong{font-size:17px;line-height:1;font-weight:500;text-align:center;min-width:0;max-width:56vw;padding-block:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}main .bk .b{display:flex;align-items:center;min-width:44px;height:44px;padding:0;font-size:15px;line-height:1}main .bk .b:last-child:not(:first-child){justify-self:end;justify-content:flex-end}.bk svg{display:block;width:26px;height:26px;margin-left:-3px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+main .loan .cg b{letter-spacing:normal;font-variant-numeric:tabular-nums}
+@media(max-width:859px){main .sb:has(.bk){margin-top:-30px}main .sb .bk{top:47px}main .io.sb>div{padding-top:18px}main .sb .ct{margin-top:0}}
 /* 카드 한 장: 이번에 낼 돈 하나만 크게, 줄마다 금액은 하나 */
 .ct{display:grid;gap:4px;margin-top:-12px}.ct span{font-size:15px;color:var(--mut)}.ct b{font-size:36px;font-weight:400;letter-spacing:-.045em;line-height:1.2;white-space:nowrap}.ct small{font-size:14px;color:var(--mut)}
 .c2{display:flex;justify-content:space-between;align-items:center;gap:16px;width:100%;min-height:62px;padding:9px 0;border-bottom:1px solid var(--line);text-align:left;font-variant-numeric:tabular-nums}.c2 span{font-size:16px;line-height:1.35}.c2 small{display:block;font-size:13px;color:var(--mut);margin-top:2px}.c2 b{flex:none;font-size:16px;font-weight:500;white-space:nowrap}.c2.off{opacity:.45}
@@ -2081,6 +2083,7 @@ const bKeys=()=>kinds().length?[...kinds(),...(allPics().some(i=>!i.kind)?['']:[
 function place(l){const c=[2,2,2];for(const i of l)if(i.x!=null)c.forEach((y,k)=>{const x=2+k*32.7;if(i.x<x+30&&i.x+i.s>x)c[k]=Math.max(y,i.y+i.s*i.h/i.w+2)});return l.map(i=>{if(i.x!=null)return i;const k=c.indexOf(Math.min(...c)),o={...i,x:2+k*32.7,y:c[k],s:30};c[k]+=30*i.h/i.w+2.7;return o})}
 /* 달마다 큰일만 적는 칸: Plan과 Home이 함께 쓴다 */
 const monGoals=m=>`<ul>${items(G('month-'+m).goals).sort((a,b)=>a.at-b.at).map(i=>li(i.done,'mg','mged',i,'',`data-g="${m}"`)).join('')}</ul><form class="add" data-f="mgoal" data-m="${m}"><input id="mgoal-${m}" placeholder="이거 할 거야" aria-label="${+m.slice(5)}월에 할 일" value="${V('mgoal-'+m)}" autocomplete="off" maxlength="200"><button class="b">추가</button></form>`;
+const SUBN={fix:'고정비',loan:'대출',card:'카드 대금',save:'모은 돈'},ARW='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4M10.5 5.5 4 12l6.5 6.5"/></svg>';
 const VIEW={
 board(){const bk=curB();return{h:'Board',s:'',q:0,b:`<div id="bar"></div><div id="sk" aria-label="스케치북"><div id="in"></div><div id="bin" hidden>Delete</div></div>`}},
 /* 한눈에 보기: PC는 세 칸, 폰은 위아래로 */
@@ -2093,7 +2096,7 @@ home(){if(U.hd!=U.date){U.hd=U.date;U.ym=U.date.slice(0,7);U.sel=U.date}const d=
   <div class="mo">${(([I,O])=>`<h2><button data-a="tab" data-id="money"><span>남은 돈</span><b>${won(I-O)}</b></button></h2><p class="lft"><span>${+m.slice(5)}월 수입</span><b>${won(I)}</b></p><p class="lft"><span>${+m.slice(5)}월 지출</span><b>${won(O)}</b></p>`)(mTot(m))}${wkB()&&(wkOf(d)==wkOf(today)||d==day0())?wkNow():''}<div class="io2" role="group" aria-label="무엇을 적을지">${[['out','지출'],['in','수입']].map(([k,l])=>`<button data-a="hk" data-id="${k}" aria-pressed="${(U.hk||'out')==k}">${l}</button>`).join('')}</div>${mForm(U.hk||'out')}</div>
   <div class="calp"><div class="hd ch"><h2>${+U.ym.slice(5)}월 스케줄</h2><span class="mv"><button data-a="calm" data-id="-1" aria-label="이전 달">&#9664;&#xFE0E;</button><button data-a="calm" data-id="1" aria-label="다음 달">&#9654;&#xFE0E;</button></span></div>${calBox()}</div>
   </section>`}},
-year(){const M=U.mo&&G('memo').items?.[U.mo];if(M)return{h:M.title,s:'',q:0,b:`<section class="wide sb memo"><p class="bk"><button class="b" data-a="moback">← Plan</button><button class="b" data-a="moed" data-id="${esc(U.mo)}">수정</button></p><textarea id="mo-${esc(U.mo)}" data-memo="${esc(U.mo)}" aria-label="${esc(M.title)} 내용" placeholder="내용을 적어주세요">${V('mo-'+U.mo,M.text)}</textarea></section>`};
+year(){const M=U.mo&&G('memo').items?.[U.mo];if(M)return{h:M.title,s:'',q:0,b:`<section class="wide sb memo"><p class="bk"><button class="b" data-a="moback" aria-label="Plan으로">${ARW}</button><strong>${esc(M.title)}</strong><button class="b" data-a="moed" data-id="${esc(U.mo)}">수정</button></p><textarea id="mo-${esc(U.mo)}" data-memo="${esc(U.mo)}" aria-label="${esc(M.title)} 내용" placeholder="내용을 적어주세요">${V('mo-'+U.mo,M.text)}</textarea></section>`};
   const ml=items(G('memo').items).sort((a,b)=>a.at-b.at),y=U.yr,g=items(G('year-'+y).goals).sort((a,b)=>a.at-b.at),mg=Array.from({length:12},(_,i)=>items(G('month-'+y+'-'+pad(i+1)).goals)).flat();
   return{h:''+y,s:'',q:mg.length?mg.filter(i=>i.done).length/mg.length:0,mv:y==+today.slice(0,4)?'':'올해',b:`
   <section class="wide vow">${weekPlan(U.wk||(U.wk=wkM(day0())))}</section>
@@ -2102,10 +2105,10 @@ year(){const M=U.mo&&G('memo').items?.[U.mo];if(M)return{h:M.title,s:'',q:0,b:`<
   <section class="wide vow"><h2>메모</h2><ul>${ml.map(i=>`<li><button class="tx" data-a="moopen" data-id="${esc(i.id)}">${esc(i.title)}</button></li>`).join('')}</ul><form class="add" data-f="memo"><input id="memo-in" placeholder="메모 제목" aria-label="메모 제목" value="${V('memo-in')}" autocomplete="off" maxlength="100"><button class="b">추가</button></form></section>
   `}},
 money(){const m=U.my,[I,O]=mTot(m),y=m.slice(0,4),ms=Array.from({length:12},(_,i)=>{const q=y+'-'+pad(i+1);return[q,...(q>bm()?[0,0]:mTot(q))]}),mx=Math.max(1,...ms.flatMap(v=>v.slice(1)));
-  const S1=U.sub=='save'&&G('settings').save?.[U.ln]&&one('settings','save',U.ln);if(S1)return{h:S1.text,s:'',q:0,b:`<section class="wide io sb"><p class="bk"><button class="b" data-a="sub" data-id="save">← 모은 돈</button><strong>${esc(S1.text)}</strong><button class="b" data-a="sved" data-id="${esc(U.ln)}">수정</button></p>${svPage(S1)}</section>`};
-  const L1=U.sub=='loan'&&G('settings').loan?.[U.ln]&&one('settings','loan',U.ln);if(L1)return{h:L1.text,s:'',q:0,b:`<section class="wide io sb"><p class="bk"><button class="b" data-a="sub" data-id="loan">← 대출</button><strong>${esc(L1.text)}</strong><button class="b" data-a="lned" data-id="${esc(U.ln)}">수정</button></p>${lnPage(U.ln)}</section>`};
-  const C1=U.sub=='card'&&G('settings').debt?.[U.ln]&&one('settings','debt',U.ln);if(C1)return{h:C1.text,s:'',q:0,b:`<section class="wide io sb"><p class="bk"><button class="b" data-a="sub" data-id="card">← 카드 대금</button><strong>${esc(C1.text)}</strong><button class="b" data-a="cded" data-id="${esc(U.ln)}">수정</button></p>${cardPage(C1)}</section>`};
-  if(U.sub)return{h:{fix:'고정비',loan:'대출',card:'카드 대금',save:'모은 돈'}[U.sub],s:'',q:0,...(U.sub=='fix'?{mv:m==bm()?'':today<START?'1월':'이번 달'}:{}),b:`<section class="wide io sb"><p class="bk"><button class="b" data-a="sub" data-id="">← Money</button></p>${U.sub=='fix'?fixBox(m):U.sub=='save'?saveBox():U.sub=='card'?cardBox():loanBox(m)}</section>`};
+  const S1=U.sub=='save'&&G('settings').save?.[U.ln]&&one('settings','save',U.ln);if(S1)return{h:S1.text,s:'',q:0,b:`<section class="wide io sb"><p class="bk"><button class="b" data-a="sub" data-id="save" aria-label="모은 돈으로">${ARW}</button><strong>${esc(S1.text)}</strong><button class="b" data-a="sved" data-id="${esc(U.ln)}">수정</button></p>${svPage(S1)}</section>`};
+  const L1=U.sub=='loan'&&G('settings').loan?.[U.ln]&&one('settings','loan',U.ln);if(L1)return{h:L1.text,s:'',q:0,b:`<section class="wide io sb"><p class="bk"><button class="b" data-a="sub" data-id="loan" aria-label="대출로">${ARW}</button><strong>${esc(L1.text)}</strong><button class="b" data-a="lned" data-id="${esc(U.ln)}">수정</button></p>${lnPage(U.ln)}</section>`};
+  const C1=U.sub=='card'&&G('settings').debt?.[U.ln]&&one('settings','debt',U.ln);if(C1)return{h:C1.text,s:'',q:0,b:`<section class="wide io sb"><p class="bk"><button class="b" data-a="sub" data-id="card" aria-label="카드 대금으로">${ARW}</button><strong>${esc(C1.text)}</strong><button class="b" data-a="cded" data-id="${esc(U.ln)}">수정</button></p>${cardPage(C1)}</section>`};
+  if(U.sub)return{h:SUBN[U.sub],s:'',q:0,...(U.sub=='fix'?{mv:m==bm()?'':today<START?'1월':'이번 달'}:{}),b:`<section class="wide io sb"><p class="bk"><button class="b" data-a="sub" data-id="" aria-label="Money로">${ARW}</button><strong>${SUBN[U.sub]}</strong></p>${U.sub=='fix'?fixBox(m):U.sub=='save'?saveBox():U.sub=='card'?cardBox():loanBox(m)}</section>`};
   const f=add(recRows(m,'out'),v=>v.n),ls=add(loans(),lnLeft),d=add(spends(m).filter(t=>lnFor(t.memo)),t=>t.part),lf=O-d;
   return{h:m.slice(2).replace('-','.'),s:'',q:I?Math.max(0,1-O/I):0,mv:m==bm()?'':today<START?'1월':'이번 달',b:`<section class="wide io">
   <div class="tp"><p class="lf"><span>남은 돈</span><b>${won(I-O)}</b></p>
