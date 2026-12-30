@@ -2,7 +2,7 @@
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>jungmin</title>
-<meta name="build" content="469e71fdc048">
+<meta name="build" content="3756ec2e2ab2">
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-title" content="jungmin">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2021,13 +2021,15 @@ const inOf=(i,day)=>{const per=Math.floor(i.total/i.n/100)*100||Math.floor(i.tot
 const insts=v=>items(v.inst).sort((a,b)=>a.c-b.c), cdLeft=v=>(v.amount||0)+add(insts(v),i=>inOf(i,v.day).left)+add(advs(v),x=>x.left);
 /* 단기카드대출(현금서비스): 갚는 날에 원금과 이용한 날수만큼의 이자를 한 번에 낸다 */
 const dueOf=(m,day)=>m+'-'+pad(Math.min(day||31,new Date(+m.slice(0,4),+m.slice(5),0).getDate()));
-const advs=v=>items(v.adv).map(x=>{const due=x.due||dueOf(x.m,v.day),on=due>=today;return{...x,m:due.slice(0,7),due,left:on?x.amount:0,it:Math.floor(x.amount*(x.rr||0)*Math.max(0,Math.round((dt(due)-dt(x.d))/864e5))/36500)}}).sort((a,b)=>!a.left-!b.left||(a.d<b.d?-1:1));
+/* 매달 나눠 갚는 카드론(mon)은 남은 원금 × 금리 ÷ 12 를 이자로 떼고 나머지만큼 원금이 준다. up = 앞으로 낼 회차들 */
+const advs=v=>items(v.adv).map(x=>{const due=x.due||dueOf(x.m,v.day),pl=[];if(x.mon>0){let n=x.amount;for(let k=0;k<120&&n>0;k++){const it=Math.floor(n*(x.rr||0)/1200+1e-6);if(x.mon<=it)break;let q=Math.min(n,x.mon-it);if(n-q<x.mon/100)q=n;n-=q;const m=addM(due.slice(0,7)+'-01',k);pl.push({m,d:dueOf(m,+due.slice(8)),q,it})}}else pl.push({m:due.slice(0,7),d:due,q:x.amount,it:Math.floor(x.amount*(x.rr||0)*Math.max(0,Math.round((dt(due)-dt(x.d||due))/864e5))/36500)});
+  const up=pl.filter(u=>u.d>=today),f=up[0]||pl[pl.length-1]||{m:due.slice(0,7),d:due,q:0,it:0};return{...x,up,end:pl.length?pl[pl.length-1].m:f.m,m:f.m,due:f.d,q:f.q,it:f.it,left:add(up,u=>u.q)}}).sort((a,b)=>!a.left-!b.left||((a.d||'')<(b.d||'')?-1:1));
 const cdPr=x=>x?x.i+x.o+x.a:0, cdAll=x=>x?cdPr(x)+x.f+x.g:0;
 /* 앞으로 12달 동안 달마다 낼 돈. 일시불은 다음 결제일에 모두, 리볼빙은 정한 비율만큼 내고 나머지는 이자가 붙어 넘어간다. 약정이 끝나는 날을 적으면 그 달에 남은 돈을 모두 내는 것으로 본다. 새로 쓰는 돈은 넣지 않는다 */
 const cdNext=day=>{const t=today.slice(0,7);return day&&t+'-'+pad(day)>=today?t:addM(t,1)};
 const cdPlan=v=>{const P={},put=(m,k,n)=>{if(n>0){(P[m]=P[m]||{i:0,o:0,f:0,a:0,g:0})[k]+=n}},m0=cdNext(v.day);
   for(const i of insts(v)){const o=inOf(i,v.day);for(let k=o.k,m=o.nm;k<i.n;k++,m=addM(m,1))put(m<m0?m0:m,'i',k==o.k?o.next:o.per)}
-  for(const x of advs(v))if(x.left){put(x.m,'a',x.left);put(x.m,'g',x.it)}
+  for(const x of advs(v))for(const u of x.up){put(u.m,'a',u.q);put(u.m,'g',u.it)}
   let B=v.amount||0;if(v.rv>0)for(let k=0,m=m0;k<12&&B>0;k++,m=addM(m,1)){const p=v.re&&m>=v.re.slice(0,7)?B:Math.min(B,Math.ceil(B*v.rv/100));put(m,'o',p);put(m,'f',Math.floor(B*(v.rr||0)/1200));B-=p}else put(m0,'o',B);
   return P};
 const cdTab=L=>{const P={};for(const v of L)for(const[m,x]of Object.entries(cdPlan(v))){const p=P[m]=P[m]||{i:0,o:0,f:0,a:0,g:0};for(const k in x)p[k]+=x[k]}
@@ -2039,12 +2041,12 @@ const cdRow=(at,name,sub,n,left,off)=>`<button class="cr${off?' off':''}" ${at}>
 const cdHead=(l,T)=>`<div class="cr ch0" aria-hidden="true"><span>${l}</span><i>${T?+T.m.slice(5)+'월':''}</i><b>${T?'결제 후 잔액':'남은 금액'}</b></div>`;
 const cardBox=()=>{const l=debts(),T=cdTab(l);return`<div class="loan sc cd">${cdSum(T,add(l,cdLeft))}${l.length?cdHead('카드',T):''}${l.map(v=>{const x=T&&cdPlan(v)[T.m];return cdRow(`data-a="lngo" data-id="${esc(v.id)}"`,esc(v.text),v.rv?'리볼빙':'',cdAll(x),cdLeft(v)-cdPr(x))}).join('')}<p class="sa"><button class="b" data-a="cdadd">카드 추가</button></p>${T?T.h:''}</div>`};
 const cardPage=v=>{const T=cdTab([v]),x=T&&cdPlan(v)[T.m],now=[],nxt=[],done=[],dm=d=>`${+d.slice(5,7)}월 ${+d.slice(8)}일`,rest=n=>n>0?` · ${won(n)} 남음`:'',I=insts(v),V=advs(v),row=(to,a,k,name,sub,n)=>to.push(`<button class="c2${to==done?' off':''}" data-a="${a}" data-id="${esc(v.id)}"${k?` data-k="${esc(k)}"`:''}><span>${esc(name)}${sub?`<small>${sub}</small>`:''}</span><b>${to==done?'완료':won(n)}</b></button>`);
-  for(const a of V){const on=T&&a.m==T.m,p=a.text?'카드대출 · ':'';row(!a.left?done:on?now:nxt,'aded',a.id,a.text||'카드대출',!a.left?'':on?p+(a.it?`이자 ${won(a.it)} 포함`:dm(a.due)):p+dm(a.due),on?a.left+a.it:a.left)}
+  for(const a of V){const on=T&&a.m==T.m,p=a.text?'카드대출 · ':'';row(!a.left?done:on?now:nxt,'aded',a.id,a.text||'카드대출',!a.left?'':a.mon>0?(on?`${a.end.slice(2).replace('-','.')}까지${rest(a.left-a.q)}`:dm(a.due)+'부터'):on?p+(a.it?`이자 ${won(a.it)} 포함`:dm(a.due)):p+dm(a.due),on?a.q+a.it:a.left)}
   for(const i of I){const o=inOf(i,v.day),on=T&&o.nm<=T.m;row(!o.left?done:on?now:nxt,'ined',i.id,i.text,!o.left?'':on?`할부 ${o.k+1}/${i.n}${rest(o.left-o.next)}`:`할부 ${i.n}개월 · ${+o.nm.slice(5)}월부터`,on?o.next:o.left)}
   if((I.length||V.length)&&v.amount&&x)row(now,'cded','',v.rv?'리볼빙':'일시불',v.rv?`매달 ${v.rv}%${rest(v.amount-x.o)}`:'',x.o+x.f);
   const A=cdLeft(v),L=A-(T?T.p:0),G2=(t,n,l)=>`<h3 class="cg"><span>${t}</span><b>${n}</b></h3>${l.join('')}`;
   return`<div class="loan sc cd"><div class="ct"><span>전체 금액</span><b>${won(A)}</b>${v.rr||v.re?`<small>${[v.rr?`리볼빙 이자 연 ${v.rr}%`:'',v.re?`약정 ${v.re.slice(2).replaceAll('-','.')}까지`:''].filter(Boolean).join(' · ')}</small>`:''}</div>${T?G2((v.day?dm(dueOf(T.m,v.day)):+T.m.slice(5)+'월')+' 결제',won(T.n),now):''}${T&&L>0?G2('결제 후 남는 금액',won(L),nxt):''}${done.length?G2('다 낸 것','',done):''}<p class="sa"><button class="b" data-a="adadd" data-id="${esc(v.id)}">카드대출 추가</button><button class="b" data-a="inadd" data-id="${esc(v.id)}">할부 추가</button></p>${T?T.h:''}</div>`};
-const adForm=(v,day,ok,del)=>ask('카드대출',[{k:'amount',l:'빌린 금액',t:'money',v:v.amount||0,r:1},{k:'d',l:'이용한 날',t:'date',v:v.d||today,r:1},{k:'rr',l:'이자율, 연 % (선택)',v:v.rr||''},{k:'due',l:'갚는 날',t:'date',v:v.due||dueOf(v.m||cdNext(day),day),r:1},{k:'text',l:'내용 (선택)',v:v.text||''}],o=>{o.rr=Math.max(0,Math.min(100,parseFloat(o.rr.replace(',','.').replace(/[^\d.]/g,''))||0));ok(o)},del);
+const adForm=(v,day,ok,del)=>{const c=v.mon>0?advs({adv:{x:v}})[0]:0;if(c&&c.left)v={...v,amount:c.left,due:c.due};return ask('카드대출',[{k:'amount',l:'빌린 금액 (나눠 갚으면 지금 남은 원금)',t:'money',v:v.amount||0,r:1},{k:'mon',l:'매달 내는 돈 (한 번에 갚으면 비워두기)',t:'money',v:v.mon||''},{k:'d',l:'이용한 날 (나눠 갚으면 비워도 돼요)',t:'date',v:v.amount?v.d||'':today},{k:'rr',l:'이자율, 연 % (선택)',v:v.rr||''},{k:'due',l:'갚는 날 (나눠 갚으면 다음에 내는 날)',t:'date',v:v.due||dueOf(v.m||cdNext(day),day),r:1},{k:'text',l:'내용 (선택)',v:v.text||''}],o=>{o.rr=Math.max(0,Math.min(100,parseFloat(o.rr.replace(',','.').replace(/[^\d.]/g,''))||0));o.mon=+o.mon||0;ok(o)},del)};
 const inForm=(v,day,ok,del)=>{const t=today.slice(0,7),c=v.n?inOf(v,day):{k:0,nm:day&&t+'-'+pad(day)>=today?t:addM(t,1)};ask('할부',[txt(v.text,'무엇을 샀는지'),{k:'total',l:'전체 금액',t:'money',v:v.total||0,r:1},{k:'n',l:'몇 개월',t:'number',v:v.n||'',r:1},{k:'p',l:'이미 낸 횟수 (없으면 0)',t:'number',v:c.k},{k:'nx',l:'다음에 내는 달',t:'month',v:c.nm,r:1}],o=>{o.n=Math.max(1,Math.min(60,Math.round(+o.n)||1));o.p=Math.max(0,Math.min(o.n,Math.round(+o.p)||0));o.total=+o.total||0;ok(o)},del)};
 const cdForm=(v,ok,del)=>ask('카드 대금',[txt(v.text,'카드 이름'),{k:'amount',l:'일시불 남은 금액 (할부는 빼고)',t:'money',v:v.amount||0},{k:'day',l:'결제일 (선택)',t:'number',v:v.day||''},{k:'rv',l:'리볼빙 결제 비율 % (안 하면 비워두기)',v:v.rv||''},{k:'rr',l:'리볼빙 이자율, 연 % (선택)',v:v.rr||''},{k:'re',l:'리볼빙 약정이 끝나는 날 (연장하면 비워두기)',t:'date',v:v.re||''}],o=>{for(const k of['rv','rr'])o[k]=Math.max(0,Math.min(100,parseFloat(String(o[k]).replace(',','.').replace(/[^\d.]/g,''))||0));o.day=Math.max(0,Math.min(31,Math.round(+o.day)||0));o.amount=+o.amount||0;ok(o)},del);
 const saves=()=>items(G('settings').save).sort((a,b)=>a.c-b.c);
