@@ -2,7 +2,7 @@
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>jungmin</title>
-<meta name="build" content="266e8994c2bb">
+<meta name="build" content="227cc59566f4">
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-title" content="jungmin">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1998,13 +1998,13 @@ const lnPage=id=>{const v=one('settings','loan',id);if(!v)return'';const io=/^[i
 /* 적금·목돈: base 는 at 시점에 모여 있던 돈. 매달 넣는 날이 지나면 저절로 는다. 금액을 고치면 그때부터 다시 센다 */
 const debts=()=>items(G('settings').debt).sort((a,b)=>a.c-b.c);
 /* 할부: 결제일이 지날 때마다 한 달치씩 저절로 줄어든다. 나누어떨어지지 않는 돈은 첫 달에 붙는다 */
-const inOf=(i,day)=>{const per=Math.floor(i.total/i.n),one1=i.total-per*(i.n-1);let k=0;for(;k<i.n;k++){const m=addM(i.s,k),z=new Date(+m.slice(0,4),+m.slice(5),0).getDate();if(m+'-'+pad(Math.min(day||31,z))>=today)break}return{k,left:k?per*(i.n-k):i.total,next:k<i.n?(k?per:one1):0,nm:addM(i.s,k),end:addM(i.s,i.n-1)}};
+const inOf=(i,day)=>{const per=Math.floor(i.total/i.n),one1=i.total-per*(i.n-1),p=i.nx?Math.min(i.n,i.p||0):0,nx=i.nx||i.s,at=k=>addM(nx,k-p);let k=p;for(;k<i.n;k++){const m=at(k),z=new Date(+m.slice(0,4),+m.slice(5),0).getDate();if(m+'-'+pad(Math.min(day||31,z))>=today)break}return{k,left:k?per*(i.n-k):i.total,next:k<i.n?(k?per:one1):0,nm:at(k)}};
 const insts=v=>items(v.inst).sort((a,b)=>a.c-b.c), cdLeft=v=>(v.amount||0)+add(insts(v),i=>inOf(i,v.day).left);
 const cardBox=()=>{const l=debts();return`<div class="loan"><h2><span>남은 금액</span><b>${won(add(l,cdLeft))}</b></h2>${l.map(v=>`<button class="ln sm" data-a="lngo" data-id="${esc(v.id)}"><span>${esc(v.text)}</span><b>${won(cdLeft(v))}</b></button>`).join('')}<p class="sa"><button class="b" data-a="cdadd">카드 추가</button></p></div>`};
 const cardPage=v=>{const l=insts(v).map(i=>[i,inOf(i,v.day)]).sort((a,b)=>!a[1].left-!b[1].left);return`<div class="loan"><h2><span>남은 금액</span><b>${won(cdLeft(v))}</b></h2>${v.day?`<p class="sub"><span>매달 ${v.day}일 결제</span></p>`:''}
   <button class="ln sm" data-a="cded" data-id="${esc(v.id)}"><span>일시불</span><b>${won(v.amount||0)}</b></button>
   <h2 class="ih"><span>할부</span><b>${won(add(l,x=>x[1].left))}</b></h2>${l.map(([i,o])=>`<button class="ln sm in2${o.left?'':' off'}" data-a="ined" data-id="${esc(v.id)}" data-k="${esc(i.id)}"><span>${esc(i.text)}<small>${o.left?`${i.n}개월 중 ${o.k}번 냄 · ${+o.nm.slice(5)}월에 ${won(o.next)}`:'다 냈어요'}</small></span><b>${won(o.left)}</b></button>`).join('')}<p class="sa"><button class="b" data-a="inadd" data-id="${esc(v.id)}">할부 추가</button></p></div>`};
-const inForm=(v,ok,del)=>ask('할부',[txt(v.text,'무엇을 샀는지'),{k:'total',l:'전체 금액',t:'money',v:v.total||0,r:1},{k:'n',l:'몇 개월',t:'number',v:v.n||'',r:1},{k:'s',l:'처음 내는 달',t:'month',v:v.s||bm(),r:1}],o=>{o.n=Math.max(1,Math.min(60,Math.round(+o.n)||1));o.total=+o.total||0;ok(o)},del);
+const inForm=(v,day,ok,del)=>{const t=today.slice(0,7),c=v.n?inOf(v,day):{k:0,nm:day&&t+'-'+pad(day)>=today?t:addM(t,1)};ask('할부',[txt(v.text,'무엇을 샀는지'),{k:'total',l:'전체 금액',t:'money',v:v.total||0,r:1},{k:'n',l:'몇 개월',t:'number',v:v.n||'',r:1},{k:'p',l:'이미 낸 횟수 (없으면 0)',t:'number',v:c.k},{k:'nx',l:'다음에 내는 달',t:'month',v:c.nm,r:1}],o=>{o.n=Math.max(1,Math.min(60,Math.round(+o.n)||1));o.p=Math.max(0,Math.min(o.n,Math.round(+o.p)||0));o.total=+o.total||0;ok(o)},del)};
 const cdForm=(v,ok,del)=>ask('카드 대금',[txt(v.text,'카드 이름'),{k:'amount',l:'일시불 남은 금액 (할부는 빼고)',t:'money',v:v.amount||0},{k:'day',l:'결제일 (선택)',t:'number',v:v.day||''}],o=>{o.day=Math.max(0,Math.min(31,Math.round(+o.day)||0));o.amount=+o.amount||0;ok(o)},del);
 const saves=()=>items(G('settings').save).sort((a,b)=>a.c-b.c);
 const svDay=(v,m)=>m+'-'+pad(Math.min(v.day||1,new Date(+m.slice(0,4),+m.slice(5),0).getDate()));
@@ -2213,8 +2213,8 @@ sviall(id){U.show['si'+id]=1;render()},
 svie(id,b){const k=b.dataset.k;if(b.dataset.m){U.my=b.dataset.m;A.txed(k);return}const x=G('settings').save[id].in[k],w=o=>({save:{[id]:{in:{[k]:o}}}});ask('넣은 돈',[{k:'n',l:'금액',t:'money',v:x.n,r:1},{k:'d',l:'날짜',t:'date',v:x.d,r:1}],o=>patch('settings',w(o)),()=>drop('settings',w,x))},
 sved(id){const v=one('settings','save',id),w=svNow(v);svForm({...v,id},o=>{if(o.base==w&&(o.day||0)==(v.day||0)&&(o.mon||0)==(v.mon||0))delete o.base;else o.at=Date.now();patch('settings',{save:{[id]:o}})},()=>drop('settings',q=>({save:{[id]:q}}),raw(v)))},
 cdadd(){cdForm({},o=>patch('settings',{debt:{[uid()]:{...o,c:Date.now()}}}))},
-inadd(id){inForm({},o=>patch('settings',{debt:{[id]:{inst:{[uid()]:{...o,c:Date.now()}}}}}))},
-ined(id,b){const k=b.dataset.k,v=raw(G('settings').debt[id].inst[k]),w=q=>({debt:{[id]:{inst:{[k]:q}}}});inForm(v,o=>patch('settings',w(o)),()=>drop('settings',w,v))},
+inadd(id){inForm({},G('settings').debt[id].day,o=>patch('settings',{debt:{[id]:{inst:{[uid()]:{...o,c:Date.now()}}}}}))},
+ined(id,b){const k=b.dataset.k,v=raw(G('settings').debt[id].inst[k]),w=q=>({debt:{[id]:{inst:{[k]:q}}}});inForm(v,G('settings').debt[id].day,o=>patch('settings',w(o)),()=>drop('settings',w,v))},
 cded(id){const v=raw(one('settings','debt',id));cdForm(v,o=>patch('settings',{debt:{[id]:o}}),()=>drop('settings',q=>({debt:{[id]:q}}),v))},
 lnadd(){lnForm({},o=>patch('settings',{loan:{[uid()]:o}}))},
 lned(id){const v=raw(one('settings','loan',id));lnForm(v,o=>patch('settings',{loan:{[id]:o}}),()=>drop('settings',q=>({loan:{[id]:q}}),v))},
