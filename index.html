@@ -2,7 +2,7 @@
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>jungmin</title>
-<meta name="build" content="9362a53c6c98">
+<meta name="build" content="bc7242a5c479">
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-title" content="jungmin">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1904,6 +1904,12 @@ main .months>div,main .months>div:first-child{border-top:1px solid var(--line)}m
 @media(min-width:760px){main .months>div,main .months>div:first-child{position:relative;border-top:1px solid var(--line);min-height:130px}main .months h2 button{font-size:16px}.mp{position:absolute;right:0;top:0}}
 @media(max-width:859px){main:has(>.pw){gap:0;padding-top:0}main>:is(.pw,.pmo,.pv,.pn1){margin:0 -20px;padding:28px 20px 30px}}
 @media(min-width:860px){main:has(>.pw){gap:18px}main>:is(.pw,.pmo,.pv,.pn1){border-radius:22px;padding:26px 28px 30px}main>:is(.pmo,.pn1){border:1px solid var(--line)}}
+/* 모든 메뉴: 첫 칸은 민트, 그 아래는 흰색과 연베이지 */
+main .wad.b{color:var(--ink);font-size:14.5px;font-weight:400;padding:0;min-width:44px;text-align:right}main .pw:has(.wad) .hd{margin:0}main .bkt.g{background:none;color:var(--ink);font-size:17px;font-weight:500;letter-spacing:-.02em;padding:0;min-height:36px}
+main .io>.tp{background:var(--tint)}
+@media(max-width:859px){main:has(>.pmo){gap:0;padding-top:0}main .io>.tp{margin-top:-30px;padding:26px 20px 0}main .io>.tp .lf{width:100%;padding-bottom:0}main .io>.tp+.in{padding-top:22px}main .pw:has(.wad){padding-block:16px}main>.pst{padding-top:0}main .pst .go.app{margin-top:0!important}main .pst .steps{margin-top:0}}
+@media(min-width:860px){main .io>.tp{border-radius:22px;padding:18px 28px}main>.pst{padding-top:26px}main .pst .go.app{width:100%;margin:0 0 22px!important}main .pw:has(.wad){padding-block:18px}}
+body #bar{background:var(--tint);padding-top:3px;min-height:68px}body #bar :is(button,label){font-size:15px}main .io>.tp .lf span{font-size:17px;font-weight:500;letter-spacing:-.02em}main [data-a=next]{padding-inline:0!important}main .io .out>p>button{padding-inline:0}
 /* 추가 버튼은 보조 글씨 색으로 연하게 */
 main :is(.sa,.add,.wa) .b.b,main .svm.svm{color:var(--mut);font-weight:400!important}main .sa .b.b{padding:0}
 @media(max-width:859px){main .sb:has(.bk){margin-top:-30px}main .sb .bk{top:47px}main .io.sb>div{padding-top:18px}main .sb .ct{margin-top:0}}
@@ -2140,9 +2146,9 @@ money(){const m=U.my,[I,O]=mTot(m),y=m.slice(0,4),ms=Array.from({length:12},(_,i
   ${kindBox(m)}
   <div class="mm"><h2><span>${y}년 월별</span><small><i></i>수입 <i class="o"></i>지출</small></h2>${ms.filter(([q,a,b])=>a||b||q==m).map(([q,a,b])=>`<button data-a="gomy" data-id="${q}" ${q==m?'aria-current="true"':''}><span>${+q.slice(5)}월</span>${a||b?`<u><i style="width:${a/mx*100}%"></i><i class="o" style="width:${b/mx*100}%"></i></u><b>${won(a)}<em>${won(b)}</em></b>`:''}</button>`).join('')}</div></section>`}},
 wish(){const l=items(G('wish').items).sort((a,b)=>b.at-a.at),w=l.filter(i=>!i.got),g=l.filter(i=>i.got);
-  return{h:'Wish',s:'',q:l.length?g.length/l.length:0,b:`<section class="wide"><p class="wa"><button class="b" data-a="wadd">추가</button></p>
-  <div class="shop">${w.map(i=>{const u=safeU(i.url),c=`<span class="ph1">${i.a?`<img src="${src(i)}" alt="" loading="lazy">`:''}</span><b>${esc(i.text)}</b><span class="pr">${i.price?won(i.price):''}</span>`;return`<article>${u?`<a href="${esc(u)}" target="_blank" rel="noopener">${c}</a>`:`<button class="cd" data-a="wed" data-id="${esc(i.id)}">${c}</button>`}<button class="ed" data-a="wed" data-id="${esc(i.id)}" aria-label="${esc(i.text)} 수정">수정</button></article>`}).join('')}</div>
-  ${g.length?`<h2 class="gt">산 것</h2><ul>${g.map(i=>`<li><button class="tx" data-a="wed" data-id="${esc(i.id)}">${esc(i.text)}<small>${esc(md(i.got))}</small></button><span class="amt">${won(i.price)}</span><button class="g" data-a="wback" data-id="${esc(i.id)}">되돌리기</button></li>`).join('')}</ul>`:''}</section>`}},
+  return{h:'Wish',s:'',q:l.length?g.length/l.length:0,b:`<section class="wide pw"><div class="hd wkh"><h2>사고 싶은 것${w.length?`<small>${w.length}개</small>`:''}</h2><button class="b wad" data-a="wadd">추가</button></div></section>
+  <section class="wide pmo"><div class="shop">${w.map(i=>{const u=safeU(i.url),c=`<span class="ph1">${i.a?`<img src="${src(i)}" alt="" loading="lazy">`:''}</span><b>${esc(i.text)}</b><span class="pr">${i.price?won(i.price):''}</span>`;return`<article>${u?`<a href="${esc(u)}" target="_blank" rel="noopener">${c}</a>`:`<button class="cd" data-a="wed" data-id="${esc(i.id)}">${c}</button>`}<button class="ed" data-a="wed" data-id="${esc(i.id)}" aria-label="${esc(i.text)} 수정">수정</button></article>`}).join('')}</div>${w.length?'':'<p class="mut" style="margin:0">추가를 눌러 적어주세요</p>'}</section>
+  ${g.length?`<section class="wide pv"><h2>산 것</h2><ul>${g.map(i=>`<li><button class="tx" data-a="wed" data-id="${esc(i.id)}">${esc(i.text)}<small>${esc(md(i.got))}</small></button><span class="amt">${won(i.price)}</span><button class="g" data-a="wback" data-id="${esc(i.id)}">되돌리기</button></li>`).join('')}</ul></section>`:''}`}},
 eng(){const d=today,e=day(d).eng||{},st=setOf(d),rev=st.rep?st.lines:revOf(d),ap=appOf(),dr=G('settings').drama||{},log=engLog(),N=known3().size,hl=items(e.hl).sort((a,b)=>a.at-b.at);
   const say=(l,i,hide,p)=>{const key=d+p+i,h=hide&&!U.show[key],play=tts?`<button class="g" data-a="say" data-t="${esc(l[0])}" data-r="0.9">듣기</button>`:'';return`<div class="ln say"><p class="tx"><span lang="en" class="${h?'hid':''}" ${h?'aria-hidden="true"':''}>${esc(l[0])}</span><small>${esc(l[1])}</small></p>${h?`<button class="g" data-a="show" data-id="${key}">보기</button>`:p=='b'?`<button class="g" data-a="rate" data-id="${i}" data-v="1" aria-pressed="${e.rate?.[i]==1}">됐어요</button><button class="g" data-a="rate" data-id="${i}" data-v="0" aria-pressed="${e.rate?.[i]===0}">다시</button>`:play}</div>`};
   const ph=phase(d),q=askOf(d),chat=ph==3&&!isMon(d)&&sample,mic=id=>dic?`<button class="b" type="button" data-a="mic" data-id="${id}">${hear?'멈추기':'말하기'}</button>`:'',hint=dic?'':'키보드 마이크를 누르고 말하세요';
@@ -2158,9 +2164,9 @@ eng(){const d=today,e=day(d).eng||{},st=setOf(d),rev=st.rep?st.lines:revOf(d),ap
    ()=>`${dr.title?`<div class="fb" style="margin:0 0 10px"><b>${esc(dr.title)}</b>${esc([dr.ep,dr.pos].filter(Boolean).join(', '))}</div><div class="row">${/^https?:\/\//.test(dr.url||'')?`<a class="g" style="display:inline-flex;align-items:center;min-height:44px;text-decoration:none" href="${esc(dr.url)}" target="_blank" rel="noopener">미드 열기</a>`:''}<button class="g" data-a="drama">수정</button></div>`:'<button class="g" data-a="drama">미드 등록</button>'}
    ${got(false,'미드에서 들은 문장')}`][U.step]();
   return{h:'Study',s:'',q:0,b:`
-  <section><a class="go app" href="${esc(ap.url)}" target="_blank" rel="noopener"><b>${esc(ap.name)}</b><span>열기</span></a><div class="steps">${flow(d).map(i=>[STEP[i],i]).map(([n,i])=>`<button data-a="step" data-id="${i}" aria-pressed="${U.step==i}"><u><i style="width:${e.fin||i<(e.step||0)?100:0}%"></i></u>${n}</button>`).join('')}</div>
+  <section class="pmo pst"><a class="go app" href="${esc(ap.url)}" target="_blank" rel="noopener"><b>${esc(ap.name)}</b><span>열기</span></a><div class="steps">${flow(d).map(i=>[STEP[i],i]).map(([n,i])=>`<button data-a="step" data-id="${i}" aria-pressed="${U.step==i}"><u><i style="width:${e.fin||i<(e.step||0)?100:0}%"></i></u>${n}</button>`).join('')}</div>
   ${body}<button class="b" style="width:100%;margin-top:18px" data-a="next">${U.step<4?'다음':'오늘 공부 완료'}</button></section>
-  <section><button class="g" data-a="book" aria-expanded="${!!U.book}">Sentences ${N||0}</button>${U.book&&N?`<div class="row" style="margin:10px 0 4px;flex-wrap:nowrap"><input id="qs" type="search" placeholder="문장 찾기" aria-label="익힌 문장 찾기" value="${V('qs')}" autocomplete="off"><button class="g" style="flex:none" data-a="quiz" aria-pressed="${!!U.quiz}">영어 가리기</button></div><div id="book" class="${U.quiz?'quiz':''}">
+  <section class="pv"><button class="g bkt" data-a="book" aria-expanded="${!!U.book}">Sentences ${N||0}</button>${U.book&&N?`<div class="row" style="margin:10px 0 4px;flex-wrap:nowrap"><input id="qs" type="search" placeholder="문장 찾기" aria-label="익힌 문장 찾기" value="${V('qs')}" autocomplete="off"><button class="g" style="flex:none" data-a="quiz" aria-pressed="${!!U.quiz}">영어 가리기</button></div><div id="book" class="${U.quiz?'quiz':''}">
   ${log.slice(0,U.more||60).map(l=>`<div class="dy"><h3>${md(l.d)}<span class="mut"> ${esc(l.set.topic)}</span></h3>${l.lines.map(x=>`<div class="ln"><button class="tx" data-a="see"><span lang="en">${esc(x[0])}</span><small>${esc([x[1],x[2]].filter(Boolean).join(' · '))}</small></button>${tts?`<button class="g" data-a="say" data-t="${esc(x[0])}" data-r="1">듣기</button>`:''}</div>`).join('')}${l.e.fb?.fixed||l.e.text?`<div class="ln"><p class="tx">${esc(l.e.fb?.fixed||l.e.text)}<small>내가 쓴 문장</small></p></div>`:''}${l.e.heard?`<div class="ln"><p class="tx">${esc(l.e.heard)}<small>${esc(l.e.drama||'미드')}</small></p></div>`:''}</div>`).join('')}</div>${log.length>(U.more||60)?'<button class="g" style="margin-top:12px" data-a="more">더 보기</button>':''}`:''}
 </section>`}}
 };
@@ -2188,7 +2194,7 @@ const calBox=()=>{const m=U.ym,f=m+'-01',n=new Date(+m.slice(0,4),+m.slice(5),0)
   ${s?`<div class="hd"><h2>${md(s)}</h2><button class="g" data-a="evadd" data-id="${s}">추가</button></div>${evs(se)}${sw.length?`<ul>${sw.map(i=>`<li class="${i.done?'off':''}">${ck(i.done,'wktk',i.id,i.text,`data-m="${wkM(s)}"`)}<button class="tx" data-a="wked" data-id="${esc(i.id)}" data-m="${wkM(s)}">${esc(i.text)}</button></li>`).join('')}</ul>`:''}${se.length||sw.length?'':'<p class="mut">일정이 없어요</p>'}`:''}`};
 function render(){
   const v=VIEW[U.tab](),a=document.activeElement,k=a&&$('view').contains(a)?{id:a.id,a:a.dataset.a,d:a.dataset.id,s:a.selectionStart,e:a.selectionEnd}:null;
-  $('prog').style.display=U.tab=='eng'?'none':'';
+  
   $('prog').firstChild.style.width=100*Math.min(1,v.q||0)+'%';
   if(v.dp&&document.activeElement?.id=='pickd'){$('dtx').textContent=v.h;late=true}else $('head').innerHTML=`<h1>${v.dp?`<label class="dp"><span id="dtx">${esc(v.h)}</span><input id="pickd" type="date" value="${v.dp}" aria-label="날짜 선택"></label>`:esc(v.h)}</h1>${'mv' in v?`<div class="mv">${v.mv?`<button data-a="mv" data-id="0">${v.mv}</button>`:''}<button data-a="mv" data-id="-1" aria-label="이전">&#9664;&#xFE0E;</button><button data-a="mv" data-id="1" aria-label="다음">&#9654;&#xFE0E;</button></div>`:''}<p>${esc(v.s)}</p>`;
   $('nav').innerHTML=Object.entries(IC).map(([i,l])=>`<button data-a="tab" data-id="${i}" ${i==U.tab?'aria-current="page"':''}>${l}</button>`).join('');
