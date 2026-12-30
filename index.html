@@ -2,7 +2,7 @@
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>jungmin</title>
-<meta name="build" content="2bf9c246936a">
+<meta name="build" content="7ce0d16d5670">
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-title" content="jungmin">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2019,7 +2019,7 @@ const lnPlan=l=>{const R=lnRun(l),o=[];let n=R.left,last=R.last;const dd=lnFix(l
   return{...R,o}};
 const lnPage=id=>{const v=one('settings','loan',id);if(!v)return'';const io=/^[ic]$/.test(v.pay),P=io?{left:lnLeft({...v,id}),o:[]}:lnPlan({...v,id}),nx=P.o.find(x=>!x.done),fu=P.o.filter(x=>!x.done),w=n=>n.toLocaleString('ko-KR');return`<div class="loan sc"><h2><span>대출 잔액</span><b>${won(P.left)}</b></h2><span class="tr"><i style="width:${pct(v.amount-P.left,v.amount)}%"></i></span><p class="sub"><span>${v.due?`만기 ${v.due.slice(2).replaceAll('-','.')} · ${dueT(v.due)}`:''}</span><span>${[v.pay=='i'?'만기일시상환':v.pay=='c'?'한도대출':'',v.rate?'금리 '+v.rate+'%':''].filter(Boolean).join(' · ')}</span></p>${fu.length?`<p class="lft"><span>다음 납부 ${+nx.d.slice(5,7)}월 ${+nx.d.slice(8)}일</span><b>${won(nx.q+nx.it)}</b></p><p class="lft"><span>잔여 이자</span><b>${won(add(fu,x=>x.it))}</b></p>`:''}${P.o.length?`<table><thead><tr><th>날짜</th><th>원금</th><th>이자</th><th>잔액</th></tr></thead><tbody>${P.o.map(x=>`<tr class="${x.done?'done':x==nx?'nx':''}"><td>${x.d.slice(2).replaceAll('-','.')}</td><td>${w(x.q)}</td><td>${w(x.it)}</td><td>${w(x.n)}</td></tr>`).join('')}</tbody></table>`:''}${fu.length||io?'':P.left?`<p class="mut">고정비에 "${esc(v.text)}"로 월 상환액을 입력하면 상환 일정이 표시됩니다.</p>`:''}</div>`};
 /* 적금·목돈: base 는 at 시점에 모여 있던 돈. 매달 넣는 날이 지나면 저절로 는다. 금액을 고치면 그때부터 다시 센다 */
-const debts=()=>items(G('settings').debt).sort((a,b)=>a.c-b.c);
+const cdOrd=v=>{const i=['우리','농협','현대','삼성'].findIndex(x=>(v.text||'').includes(x));return i<0?9:i},debts=()=>items(G('settings').debt).sort((a,b)=>cdOrd(a)-cdOrd(b)||a.c-b.c);/* 카드 순서: 우리, 농협, 현대, 삼성, 그 밖은 추가한 순 */
 /* 할부: 결제일이 지날 때마다 한 달치씩 저절로 줄어든다. 한 달치는 100원 단위로 끊고 나머지는 첫 달에 붙는다 (현대카드 명세와 같음). 매달 청구금액(mon)을 적은 할부는 그 금액을 쓰고, 이름에 '분할납부'가 있으면 개월 수로 그대로 나눈다 */
 const inOf=(i,day)=>{const per=i.mon>0&&i.mon*(i.n-1)<=i.total?i.mon:!sp(i.text).includes('분할납부')&&Math.floor(i.total/i.n/100)*100||Math.floor(i.total/i.n),one1=i.total-per*(i.n-1),p=i.nx?Math.min(i.n,i.p||0):0,nx=i.nx||i.s,at=k=>addM(nx,k-p);let k=p;for(;k<i.n;k++){const m=at(k),z=new Date(+m.slice(0,4),+m.slice(5),0).getDate();if(m+'-'+pad(Math.min(day||31,z))>=today)break}return{k,per,left:k?per*(i.n-k):i.total,next:k<i.n?(k?per:one1):0,nm:at(k)}};
 const insts=v=>items(v.inst).sort((a,b)=>a.c-b.c), cdLeft=v=>(v.amount||0)+add(insts(v),i=>inOf(i,v.day).left)+add(advs(v),x=>x.left)+add(Object.values(cdPlan(v)),x=>x.f+x.g);/* 남은 금액에는 앞으로 낼 이자까지 넣는다 */
