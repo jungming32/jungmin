@@ -2,7 +2,7 @@
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>jungmin</title>
-<meta name="build" content="efc08d4fd8bc">
+<meta name="build" content="c339cf92b614">
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-title" content="jungmin">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2015,11 +2015,11 @@ const cdPlan=v=>{const P={},put=(m,k,n)=>{if(n>0){(P[m]=P[m]||{i:0,o:0,f:0})[k]+
   return P};
 const cdTab=L=>{const P={};for(const v of L)for(const[m,x]of Object.entries(cdPlan(v))){const p=P[m]=P[m]||{i:0,o:0,f:0};for(const k in x)p[k]+=x[k]}
   const M=Object.keys(P).sort().slice(0,12),w=n=>n?n.toLocaleString('ko-KR'):'-',sum=x=>x.i+x.o+x.f;
-  return M.length?{m:M[0],n:sum(P[M[0]]),p:P[M[0]].i+P[M[0]].o,h:`<h2 class="ih"><span>달마다 낼 돈</span></h2><div class="pl">${M.map((m,i)=>`<p${i?'':' class="nx"'}><span>${i&&m.slice(5)!='01'?'':m.slice(0,4)+'년 '}${+m.slice(5)}월</span><i>${P[m].f?'이자 '+w(P[m].f):''}</i><b>${won(sum(P[m]))}</b></p>`).join('')}</div>`}:null};
+  return M.length?{m:M[0],n:sum(P[M[0]]),p:P[M[0]].i+P[M[0]].o,h:`<h2 class="ih"><span>월별 결제 예정</span></h2><div class="pl">${M.map((m,i)=>`<p${i?'':' class="nx"'}><span>${i&&m.slice(5)!='01'?'':m.slice(0,4)+'년 '}${+m.slice(5)}월</span><i>${P[m].f?'이자 '+w(P[m].f):''}</i><b>${won(sum(P[m]))}</b></p>`).join('')}</div>`}:null};
 /* 카드 목록: 이름, 다음에 낼 돈, 남은 금액을 세로줄로 맞춘다 */
-const cdSum=(T,n)=>`<div class="cs"><p><span>${T?+T.m.slice(5)+'월에 낼 돈':'낼 돈'}</span><b>${won(T?T.n:0)}</b></p><p><span>${T?+T.m.slice(5)+'월 내고 남은 금액':'남은 금액'}</span><b>${won(n-(T?T.p:0))}</b></p></div>${T?`<p class="sub"><span>지금 남은 금액 ${won(n)}</span></p>`:''}`;
+const cdSum=(T,n)=>`<div class="cs"><p><span>${T?+T.m.slice(5)+'월 결제 예정':'결제 예정'}</span><b>${won(T?T.n:0)}</b></p><p><span>${T?+T.m.slice(5)+'월 결제 후 잔액':'남은 금액'}</span><b>${won(n-(T?T.p:0))}</b></p></div>${T?`<p class="sub"><span>현재 잔액 ${won(n)}</span></p>`:''}`;
 const cdRow=(at,name,sub,n,left,off)=>`<button class="cr${off?' off':''}" ${at}><span>${name}${sub?`<small>${sub}</small>`:''}</span><i>${n?n.toLocaleString('ko-KR'):'-'}</i><b>${left.toLocaleString('ko-KR')}</b></button>`;
-const cdHead=(l,T)=>`<div class="cr ch0" aria-hidden="true"><span>${l}</span><i>${T?+T.m.slice(5)+'월':''}</i><b>${T?'내고 나면':'남은 금액'}</b></div>`;
+const cdHead=(l,T)=>`<div class="cr ch0" aria-hidden="true"><span>${l}</span><i>${T?+T.m.slice(5)+'월':''}</i><b>${T?'결제 후 잔액':'남은 금액'}</b></div>`;
 const cardBox=()=>{const l=debts(),T=cdTab(l);return`<div class="loan sc cd">${cdSum(T,add(l,cdLeft))}${l.length?cdHead('카드',T):''}${l.map(v=>{const x=T&&cdPlan(v)[T.m];return cdRow(`data-a="lngo" data-id="${esc(v.id)}"`,esc(v.text),v.rv?'리볼빙':'',x?x.i+x.o+x.f:0,cdLeft(v)-(x?x.i+x.o:0))}).join('')}<p class="sa"><button class="b" data-a="cdadd">카드 추가</button></p>${T?T.h:''}</div>`};
 const cardPage=v=>{const l=insts(v).map(i=>[i,inOf(i,v.day)]).sort((a,b)=>!a[1].left-!b[1].left),T=cdTab([v]),x=T&&cdPlan(v)[T.m];return`<div class="loan sc cd">${cdSum(T,cdLeft(v))}${v.day||v.rv?`<p class="sub"><span>${[v.day?`매달 ${v.day}일 결제`:'',v.rr?`리볼빙 이자 연 ${v.rr}%`:'',v.re?`약정 ${v.re.slice(2).replaceAll('-','.')}까지`:''].filter(Boolean).join(' · ')}</span></p>`:''}
   ${l.length?cdHead('내용',T):''}${!l.length||!v.amount?'':cdRow(`data-a="cded" data-id="${esc(v.id)}"`,v.rv?'리볼빙':'일시불',v.rv?`매달 ${v.rv}%`:'',x?x.o+x.f:0,(v.amount||0)-(x?x.o:0))}${l.map(([i,o])=>cdRow(`data-a="ined" data-id="${esc(v.id)}" data-k="${esc(i.id)}"`,esc(i.text),o.left?`${i.n}개월 중 ${o.k}번 냄`:'다 냈어요',T&&o.nm<=T.m?o.next:0,o.left-(T&&o.nm<=T.m?o.next:0),!o.left)).join('')}${T?T.h:''}<p class="sa"><button class="b" data-a="inadd" data-id="${esc(v.id)}">할부 추가</button></p></div>`};
