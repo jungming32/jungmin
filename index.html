@@ -2,7 +2,7 @@
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>jungmin</title>
-<meta name="build" content="85273b415888">
+<meta name="build" content="b5b24e2e5b94">
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-title" content="jungmin">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1890,6 +1890,8 @@ main .pl p,main .pl b,main .pl span{color:var(--ink)}
 .cs+.sub+.sub{margin:-12px 0 18px}
 main .cr:not(.ch0){min-height:48px;padding:4px 0}main .cr:not(.ch0) span{font-size:15.5px;line-height:1.3}main .cr:not(.ch0) b{font-size:15.5px;letter-spacing:normal}main .cr:not(.ch0) i{font-size:15px}.cr small{font-size:12px;line-height:1.3;margin-top:0}.cr [class=x]{display:inline}main .pl p{min-height:48px;font-size:15.5px}main .pl b{letter-spacing:normal}
 main .cr i,main .cr b{white-space:nowrap}@media(max-width:359px){main .cr{grid-template-columns:minmax(0,1fr) 72px 80px}main .cr:not(.ch0) i{font-size:13.5px}main .cr:not(.ch0) b{font-size:14.5px}}
+main .io .bk:has(strong){display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;position:sticky;top:0;z-index:4;background:var(--bg);margin-bottom:22px}.bk strong{font-size:16px;font-weight:500;text-align:center;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:46vw}.bk:has(strong) .b:first-child{justify-self:start}.bk:has(strong) .b:last-child{justify-self:end}
+@media(max-width:859px){main .io .bk:has(strong){top:47px}}
 </style>
 <div id="stat" role="status"></div>
 <main id="view"></main>
@@ -2092,9 +2094,9 @@ year(){const M=U.mo&&G('memo').items?.[U.mo];if(M)return{h:M.title,s:'',q:0,b:`<
   <section class="wide vow"><h2>메모</h2><ul>${ml.map(i=>`<li><button class="tx" data-a="moopen" data-id="${esc(i.id)}">${esc(i.title)}</button></li>`).join('')}</ul><form class="add" data-f="memo"><input id="memo-in" placeholder="메모 제목" aria-label="메모 제목" value="${V('memo-in')}" autocomplete="off" maxlength="100"><button class="b">추가</button></form></section>
   `}},
 money(){const m=U.my,[I,O]=mTot(m),y=m.slice(0,4),ms=Array.from({length:12},(_,i)=>{const q=y+'-'+pad(i+1);return[q,...(q>bm()?[0,0]:mTot(q))]}),mx=Math.max(1,...ms.flatMap(v=>v.slice(1)));
-  const S1=U.sub=='save'&&G('settings').save?.[U.ln]&&one('settings','save',U.ln);if(S1)return{h:S1.text,s:'',q:0,b:`<section class="wide io sb"><p class="bk"><button class="b" data-a="sub" data-id="save">← 모은 돈</button><button class="b" data-a="sved" data-id="${esc(U.ln)}">수정</button></p>${svPage(S1)}</section>`};
-  const L1=U.sub=='loan'&&G('settings').loan?.[U.ln]&&one('settings','loan',U.ln);if(L1)return{h:L1.text,s:'',q:0,b:`<section class="wide io sb"><p class="bk"><button class="b" data-a="sub" data-id="loan">← 대출</button><button class="b" data-a="lned" data-id="${esc(U.ln)}">수정</button></p>${lnPage(U.ln)}</section>`};
-  const C1=U.sub=='card'&&G('settings').debt?.[U.ln]&&one('settings','debt',U.ln);if(C1)return{h:C1.text,s:'',q:0,b:`<section class="wide io sb"><p class="bk"><button class="b" data-a="sub" data-id="card">← 카드 대금</button><button class="b" data-a="cded" data-id="${esc(U.ln)}">수정</button></p>${cardPage(C1)}</section>`};
+  const S1=U.sub=='save'&&G('settings').save?.[U.ln]&&one('settings','save',U.ln);if(S1)return{h:S1.text,s:'',q:0,b:`<section class="wide io sb"><p class="bk"><button class="b" data-a="sub" data-id="save">← 모은 돈</button><strong>${esc(S1.text)}</strong><button class="b" data-a="sved" data-id="${esc(U.ln)}">수정</button></p>${svPage(S1)}</section>`};
+  const L1=U.sub=='loan'&&G('settings').loan?.[U.ln]&&one('settings','loan',U.ln);if(L1)return{h:L1.text,s:'',q:0,b:`<section class="wide io sb"><p class="bk"><button class="b" data-a="sub" data-id="loan">← 대출</button><strong>${esc(L1.text)}</strong><button class="b" data-a="lned" data-id="${esc(U.ln)}">수정</button></p>${lnPage(U.ln)}</section>`};
+  const C1=U.sub=='card'&&G('settings').debt?.[U.ln]&&one('settings','debt',U.ln);if(C1)return{h:C1.text,s:'',q:0,b:`<section class="wide io sb"><p class="bk"><button class="b" data-a="sub" data-id="card">← 카드 대금</button><strong>${esc(C1.text)}</strong><button class="b" data-a="cded" data-id="${esc(U.ln)}">수정</button></p>${cardPage(C1)}</section>`};
   if(U.sub)return{h:{fix:'고정비',loan:'대출',card:'카드 대금',save:'모은 돈'}[U.sub],s:'',q:0,...(U.sub=='fix'?{mv:m==bm()?'':today<START?'1월':'이번 달'}:{}),b:`<section class="wide io sb"><p class="bk"><button class="b" data-a="sub" data-id="">← Money</button></p>${U.sub=='fix'?fixBox(m):U.sub=='save'?saveBox():U.sub=='card'?cardBox():loanBox(m)}</section>`};
   const f=add(recRows(m,'out'),v=>v.n),ls=add(loans(),lnLeft),d=add(spends(m).filter(t=>lnFor(t.memo)),t=>t.part),lf=O-d;
   return{h:m.slice(2).replace('-','.'),s:'',q:I?Math.max(0,1-O/I):0,mv:m==bm()?'':today<START?'1월':'이번 달',b:`<section class="wide io">
