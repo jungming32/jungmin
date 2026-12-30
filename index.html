@@ -2,7 +2,7 @@
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>jungmin</title>
-<meta name="build" content="223fa56cb43d">
+<meta name="build" content="5c04ea9c3265">
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-title" content="jungmin">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1894,7 +1894,7 @@ main .cr i,main .cr b{white-space:nowrap}@media(max-width:359px){main .cr{grid-t
 main .sb .bk{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;height:56px;margin:0;padding:0;position:sticky;top:0;z-index:4;background:var(--bg)}main .bk strong{font-size:17px;line-height:1;font-weight:500;text-align:center;min-width:0;max-width:56vw;padding-block:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}main .bk .b{display:flex;align-items:center;min-width:44px;height:44px;padding:0;font-size:15px;line-height:1}main .bk .b:last-child:not(:first-child){justify-self:end;justify-content:flex-end}.bk svg{display:block;width:22px;height:22px;margin-left:-3px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 main .loan .cg b{letter-spacing:-.02em}
 /* Money 첫 화면: 이번 달 납부 예정을 카드별로 */
-.cdl{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:10px 8px;padding:2px 0 4px}.cdl button{display:block;min-width:0;min-height:44px;padding:0;text-align:left}.cdl span,.cdl b{display:block;white-space:nowrap}.cdl span{font-size:12.5px;line-height:1.4;color:var(--mut)}.cdl b{margin-top:2px;font-size:14px;line-height:1.4;font-weight:500;letter-spacing:-.02em;color:var(--ink)}main .due1 .ln.sm{min-height:40px;padding-block:6px;border-bottom:0!important}.due1 .ln.sm:has(+.cdl){border-bottom:0!important}.due1 .ln.sm:last-child,.bal1 .ln.sm:last-child{border-bottom:0!important}main .due1 h2,main .bal1 h2{margin-bottom:4px}@media(max-width:859px){main .io>.tp{padding-bottom:0}main .io>.tp .lf{padding-bottom:4px}}
+.cdl{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:10px 8px;padding:2px 0 4px}.cdl button{display:block;min-width:0;min-height:44px;padding:0;text-align:left}.cdl span,.cdl b{display:block;white-space:nowrap}.cdl span{font-size:12.5px;line-height:1.4;color:var(--mut)}.cdl b{margin-top:2px;font-size:14px;line-height:1.4;font-weight:500;letter-spacing:-.02em;color:var(--ink)}main .due1 .ln.sm{min-height:40px;padding-block:6px;border-bottom:0!important}.due1 .ln.sm:has(+.cdl){border-bottom:0!important}.due1 .ln.sm:last-child,.bal1 .ln.sm:last-child{border-bottom:0!important}main .due1 h2,main .bal1 h2{margin-bottom:4px}@media(max-width:859px){main .io>.tp{padding-bottom:0}main .io>.tp .lf{padding-bottom:26px}}
 /* 카드 한 장에서 볼 것을 고르는 세 칸 */
 .ctb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:24px 0 10px;padding:4px;background:var(--soft);border-radius:22px}.ctb button{display:grid;gap:2px;justify-items:center;align-content:center;min-height:58px;padding:6px 2px;border-radius:18px;color:var(--mut)}.ctb span{font-size:13px;line-height:1.3}.ctb b{font-size:14px;font-weight:500;line-height:1.3;letter-spacing:-.03em;white-space:nowrap;color:var(--ink)}.ctb [aria-pressed=true]{background:var(--p);color:var(--onp)}.ctb [aria-pressed=true] b{color:var(--onp)}.cl .empty{padding:22px 0}@media(max-width:359px){.ctb b{font-size:12.5px}}
 /* 추가 버튼은 보조 글씨 색으로 연하게 */
@@ -2125,11 +2125,11 @@ money(){const m=U.my,[I,O]=mTot(m),y=m.slice(0,4),ms=Array.from({length:12},(_,i
   const f=add(recRows(m,'out'),v=>v.n),ls=add(loans(),lnLeft),d=add(spends(m).filter(t=>lnFor(t.memo)),t=>t.part),lf=O-d,fl=fixLeft(m),cl=debts().map(v=>[v,cdAll(cdPlan(v)[m])]).filter(v=>v[1]>0),cs=add(cl,v=>v[1]);
   return{h:m.slice(2).replace('-','.'),s:'',q:I?Math.max(0,1-O/I):0,mv:m==bm()?'':today<START?'1월':'이번 달',b:`<section class="wide io">
   <div class="tp"><p class="lf"><span>${+m.slice(5)}월 잔액</span><b>${won(I-O)}</b></p></div>
+  <div class="in"><h2><span>${+m.slice(5)}월 수입</span><b>${won(I)}</b></h2>${mForm('in')}${mList([...recRows(m,'in'),...txRows(m,'in')])}</div>
+  <div class="out"><h2><span>${+m.slice(5)}월 생활비</span><b>${won(lf)}</b></h2>${m==bm()?wkNow():''}${mForm('out')}${outBox(m)}</div>
   <div class="loan due1"><h2><span>${+m.slice(5)}월 납부 예정</span><b>${won(fl+cs)}</b></h2>
   <button class="ln sm" data-a="sub" data-id="fix"><span>고정비</span><b>${f&&!fl?'납부 완료':won(fl)}</b></button>${cl.length?`<button class="ln sm" data-a="sub" data-id="card"><span>카드 결제</span><b>${won(cs)}</b></button><div class="cdl">${cl.map(([v,n])=>`<button data-a="cdgo" data-id="${esc(v.id)}"><span>${esc(v.text)}</span><b>${n.toLocaleString('ko-KR')}</b></button>`).join('')}</div>`:''}</div>
   <div class="loan bal1"><h2><span>잔액 현황</span></h2><button class="ln sm" data-a="sub" data-id="loan"><span>대출 잔액</span><b>${won(ls)}</b></button><button class="ln sm" data-a="sub" data-id="card"><span>카드 잔액</span><b>${won(add(debts(),cdLeft))}</b></button><button class="ln sm" data-a="sub" data-id="save"><span>저축 잔액</span><b>${won(add(saves(),svNow))}</b></button></div>
-  <div class="in"><h2><span>${+m.slice(5)}월 수입</span><b>${won(I)}</b></h2>${mForm('in')}${mList([...recRows(m,'in'),...txRows(m,'in')])}</div>
-  <div class="out"><h2><span>${+m.slice(5)}월 생활비</span><b>${won(lf)}</b></h2>${m==bm()?wkNow():''}${mForm('out')}${outBox(m)}</div>
   ${kindBox(m)}
   <div class="mm"><h2><span>${y}년 월별</span><small><i></i>수입 <i class="o"></i>지출</small></h2>${ms.filter(([q,a,b])=>a||b||q==m).map(([q,a,b])=>`<button data-a="gomy" data-id="${q}" ${q==m?'aria-current="true"':''}><span>${+q.slice(5)}월</span>${a||b?`<u><i style="width:${a/mx*100}%"></i><i class="o" style="width:${b/mx*100}%"></i></u><b>${won(a)}<em>${won(b)}</em></b>`:''}</button>`).join('')}</div></section>`}},
 wish(){const l=items(G('wish').items).sort((a,b)=>b.at-a.at),w=l.filter(i=>!i.got),g=l.filter(i=>i.got);
