@@ -2,7 +2,7 @@
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>jungmin</title>
-<meta name="build" content="ab8a5cfadf0f">
+<meta name="build" content="60daf0bd3aa1">
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-title" content="jungmin">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2018,10 +2018,10 @@ const lnRec=(l,m)=>/^[ic]$/.test(l.pay)?[]:recs(m).filter(v=>v.kind!='in'&&lnFor
 const lnFix=l=>{const n=sp(l.text).replace(LW,'').replace(/이자$|은행$/,'')||sp(l.text);return items(G('settings').rec).filter(v=>v.kind!='in'&&(/^[ic]$/.test(l.pay)?sp(v.text).includes(n):lnFor(v.text,1)?.id==l.id)).sort((a,b)=>b.from.localeCompare(a.from))[0]};
 const lnPaid=(l,m)=>{const c=ymd(new Date(l.at)),o=[];for(const v of lnRec(l,m)){const d=lnDay(v,m);if(d>c&&d<=today)o.push([d,v.amount])}for(const t of items(G('money-'+m).tx))if(t.kind=='out'&&t.at>=l.at&&lnFor(t.memo)?.id==l.id)o.push([t.date,t.amount]);return o.sort((a,b)=>a[0].localeCompare(b[0]))};
 const lnRun=l=>{const c=ymd(new Date(l.at));let m=c.slice(0,7),n=Math.max(0,l.amount-(l.paid0||0)),last=c;const by={...l.old};
-  const R=lnFix(l);if(R){last=lnDay(R,m);if(last>c)last=lnDay(R,addM(m,-1))}
-  for(const e=today.slice(0,7);m<=e&&n>0;m=addM(m,1))for(const[d,p]of lnPaid(l,m)){const days=Math.max(0,Math.round((dt(d)-dt(last))/864e5)),it=/^[ic]$/.test(l.pay)?0:Math.min(p,l.rate?Math.floor((l.calc=='m'?n*l.rate/1200:n*l.rate*days/36500)+1e-6):l.int||0),q=Math.min(n,p-it);by[m]={q:q+(by[m]?.q||0),it:it+(by[m]?.it||0)};n-=q;if(d>last)last=d}
+  const R=lnFix(l);if(R){last=lnDay(R,m);if(last>c)last=lnDay(R,addM(m,-1))}if(l.sd&&last<l.sd)last=l.sd;/* 실행일을 적으면 첫 이자는 그날부터 날짜 수로 */
+  for(const e=today.slice(0,7);m<=e&&n>0;m=addM(m,1))for(const[d,p]of lnPaid(l,m)){const it=/^[ic]$/.test(l.pay)?0:Math.min(p,lnInt(l,n,last,d)),q=Math.min(n,p-it);by[m]={q:q+(by[m]?.q||0),it:it+(by[m]?.it||0)};n-=q;if(d>last)last=d}
   return{left:n,by,last}};
-const lnInt=(l,n,a,b)=>l.rate?Math.floor((l.calc=='m'?n*l.rate/1200:n*l.rate*Math.max(0,Math.round((dt(b)-dt(a))/864e5))/36500)+1e-6):l.int||0;
+const lnInt=(l,n,a,b)=>l.rate?Math.floor((l.calc=='m'&&!(l.sd&&a==l.sd)?n*l.rate/1200:n*l.rate*Math.max(0,Math.round((dt(b)-dt(a))/864e5))/36500)+1e-6):l.int||0;
 const lnLeft=l=>lnRun(l).left;
 const dueT=d=>{const n=Math.round((dt(d)-dt(today))/864e5);if(n<0)return'지남';if(n<60)return n?n+'일 남음':'오늘';let k=(+d.slice(0,4)-+today.slice(0,4))*12+ +d.slice(5,7)-+today.slice(5,7)-(d.slice(8)<today.slice(8)?1:0);return(k>=12?Math.floor(k/12)+'년 ':'')+(k%12?k%12+'개월 ':'')+'남음'};
 const loanBox=()=>{const l=loans();return`<div class="loan"><h2><span>대출 잔액</span><b>${won(add(l,lnLeft))}</b></h2>${l.map(v=>`<button class="ln sm" data-a="lngo" data-id="${esc(v.id)}"><span>${esc(v.text)}</span><b>${won(lnLeft(v))}</b></button>`).join('')}<p class="sa"><button class="b" data-a="lnadd">대출 추가</button></p></div>`};
@@ -2233,7 +2233,7 @@ function wForm(v,save,del,got){let pic=null;ask(del?'수정':'추가',[txt(v.tex
   if($('wf'))$('wf').onchange=e=>{if(e.target.files[0])setPic(e.target.files[0])}}
 document.addEventListener('paste',e=>{const x=[...e.clipboardData?.files||[]].find(f=>f.type.startsWith('image/'));if(x&&$('dlg').open&&$('wf')&&setPic){e.preventDefault();setPic(x)}});
 const svForm=(v,ok,del)=>{const m=svM(v);ask(m?'적금':'예치금',[txt(v.text,'이름'),{k:'base',l:m?'현재 적립액 (선택)':'금액',t:'money',v:v.id?svNow(v):0,r:m||v.id?0:1},...(v.mon?[{k:'mon',l:'월 납입액 (비우면 직접 입력)',t:'money',v:v.mon},{k:'day',l:'납입일 (선택)',t:'number',v:v.day||''}]:[]),{k:'goal',l:'목표 금액 (선택)',t:'money',v:v.goal},{k:'due',l:'만기일 (선택)',t:'date',v:v.due||''}],o=>{if(m)o.k='s';if(v.mon)o.day=Math.max(0,Math.min(31,Math.round(+o.day)||0));ok(o)},del)};
-const lnForm=(v,ok,del)=>{const L=v.amount?lnLeft(v):0;ask('대출',[txt(v.text,'이름'),{k:'amount',l:'대출금액',t:'money',v:v.amount,r:1},{k:'left',l:'현재 잔액 (비우면 대출금액)',t:'money',v:L},{k:'pay',l:'상환 방식',t:'sel',v:v.pay||'p',o:[['p','원리금 상환'],['i','만기일시상환 (이자만)'],['c','한도대출 (비상금·마이너스통장)']]},{k:'rate',l:'금리 (연 %, 예: 5.9)',t:'text',v:v.rate||''},{k:'calc',l:'이자 계산',t:'sel',v:v.calc||'d',o:[['d','일할 계산 (대부분 은행)'],['m','월할 계산 (토스)']]},{k:'due',l:'만기일 (선택)',t:'date',v:v.due||''}],({left,...o})=>{o.rate=Math.max(0,Math.min(100,parseFloat((o.rate||'').replace(',','.').replace(/[^\d.]/g,''))||0));if(!v.amount||left!=L||o.amount!=v.amount||o.rate!=(v.rate||0)||o.calc!=(v.calc||'d')||o.pay!=(v.pay||'p')){o.paid0=Math.max(0,o.amount-(left||(v.amount?0:o.amount)));o.at=Date.now();o.int=0;o.c=v.c||v.at||o.at;if(v.amount)o.old=lnRun(v).by}ok(o)},del)};
+const lnForm=(v,ok,del)=>{const L=v.amount?lnLeft(v):0;ask('대출',[txt(v.text,'이름'),{k:'amount',l:'대출금액',t:'money',v:v.amount,r:1},{k:'left',l:'현재 잔액 (비우면 대출금액)',t:'money',v:L},{k:'pay',l:'상환 방식',t:'sel',v:v.pay||'p',o:[['p','원리금 상환'],['i','만기일시상환 (이자만)'],['c','한도대출 (비상금·마이너스통장)']]},{k:'rate',l:'금리 (연 %, 예: 5.9)',t:'text',v:v.rate||''},{k:'calc',l:'이자 계산',t:'sel',v:v.calc||'d',o:[['d','일할 계산 (대부분 은행)'],['m','월할 계산 (토스)']]},{k:'sd',l:'대출 실행일 (선택, 첫 이자를 날짜대로 계산)',t:'date',v:v.sd||''},{k:'due',l:'만기일 (선택)',t:'date',v:v.due||''}],({left,...o})=>{o.rate=Math.max(0,Math.min(100,parseFloat((o.rate||'').replace(',','.').replace(/[^\d.]/g,''))||0));if(!v.amount||left!=L||o.amount!=v.amount||o.rate!=(v.rate||0)||o.calc!=(v.calc||'d')||o.pay!=(v.pay||'p')){o.paid0=Math.max(0,o.amount-(left||(v.amount?0:o.amount)));o.at=Date.now();o.int=0;o.c=v.c||v.at||o.at;if(v.amount)o.old=lnRun(v).by}ok(o)},del)};
 const recForm=(v,ok,del)=>ask('고정비',[{...txt(v.text)},{k:'amount',l:'금액',t:'money',v:v.amount,r:1},{k:'day',l:'납부일 (선택)',t:'number',v:v.day||''},{k:'g',l:'분류',t:'sel',v:fgOf(v),o:FG.map(f=>[f[0],f[0]])},{k:'until',l:'종료월 (계속이면 비워두기)',t:'month',v:v.until||''}],o=>{if(fgOf({text:o.text})==o.g)o.g='';o.day=Math.max(0,Math.min(31,Math.round(+o.day)||0));if(o.until&&o.until<v.from)o.until=v.from;ok(o)},del);
 const addTx=(t)=>{const sv=t.kind=='out'?svFor(t.memo||''):'';if(sv&&sv!='?')t={...t,sv};patch('money-'+t.date.slice(0,7),{tx:{[uid()]:{...t,at:Date.now()}}});if(t.kind=='out')wkCheck(t.date);svSay(t,sv)};
 const Y=()=>'year-'+U.yr, one=(doc,f,id)=>({...G(doc)[f]?.[id],id});
