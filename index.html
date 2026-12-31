@@ -2,7 +2,7 @@
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>jungmin</title>
-<meta name="build" content="57518ace428d">
+<meta name="build" content="ab8a5cfadf0f">
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-title" content="jungmin">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2141,7 +2141,7 @@ money(){const m=U.my,[I,O]=mTot(m),y=m.slice(0,4),ms=Array.from({length:12},(_,i
   <div class="in"><h2><span>${+m.slice(5)}월 수입</span><b>${won(I)}</b></h2>${mForm('in')}${mList([...recRows(m,'in'),...txRows(m,'in')])}</div>
   <div class="loan fx1"><h2><button data-a="sub" data-id="fix"><span>${+m.slice(5)}월 고정비</span><b>${f&&!fl?'납부 완료':won(fl)}</b></button></h2></div>
   <div class="out"><h2><span>${+m.slice(5)}월 생활비</span><b>${won(lf)}</b></h2>${m==bm()?wkNow():''}${mForm('out')}${outBox(m)}</div>
-  <div class="loan due1"><h2><button data-a="sub" data-id="card"><span>${+m.slice(5)}월 카드 결제</span><b>${won(cs)}</b></button></h2>${cl.length?`<div class="cdl">${cl.map(([v,n])=>`<button data-a="cdgo" data-id="${esc(v.id)}"><span>${esc(v.text)}</span><b>${n.toLocaleString('ko-KR')}</b></button>`).join('')}</div>`:''}<p class="dsum"><span>고정비 + 카드</span><b>${won(fl+cs)}</b></p></div>
+  <div class="loan due1"><h2><button data-a="sub" data-id="card"><span>${+m.slice(5)}월 카드 결제</span><b>${won(cs)}</b></button></h2>${cl.length?`<div class="cdl">${cl.map(([v,n])=>`<button data-a="cdgo" data-id="${esc(v.id)}"><span>${esc(v.text)}</span><b>${n.toLocaleString('ko-KR')}</b></button>`).join('')}</div>`:''}</div>
   <div class="loan bal1"><h2><span>잔액 현황</span></h2><button class="ln sm" data-a="sub" data-id="loan"><span>대출 잔액</span><b>${won(ls)}</b></button><button class="ln sm" data-a="sub" data-id="card"><span>카드 잔액</span><b>${won(add(debts(),cdLeft))}</b></button><button class="ln sm" data-a="sub" data-id="save"><span>저축 잔액</span><b>${won(add(saves(),svNow))}</b></button></div>
   ${kindBox(m)}
   <div class="mm"><h2><span>${y}년 월별</span><small><i></i>수입 <i class="o"></i>지출</small></h2>${ms.filter(([q,a,b])=>a||b||q==m).map(([q,a,b])=>`<button data-a="gomy" data-id="${q}" ${q==m?'aria-current="true"':''}><span>${+q.slice(5)}월</span>${a||b?`<u><i style="width:${a/mx*100}%"></i><i class="o" style="width:${b/mx*100}%"></i></u><b>${won(a)}<em>${won(b)}</em></b>`:''}</button>`).join('')}</div></section>`}},
