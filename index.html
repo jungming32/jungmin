@@ -2,7 +2,7 @@
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>jungmin</title>
-<meta name="build" content="7c3b733d0f65">
+<meta name="build" content="73b78a4110fd">
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-title" content="jungmin">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2047,7 +2047,7 @@ const cdNext=day=>{const t=today.slice(0,7);return day&&t+'-'+pad(day)>=today?t:
 const cdPlan=v=>{const P={},put=(m,k,n)=>{if(n>0){(P[m]=P[m]||{i:0,o:0,f:0,a:0,g:0})[k]+=n}},m0=cdNext(v.day);
   for(const i of insts(v)){const o=inOf(i,v.day);for(let k=o.k,m=o.nm;k<i.n;k++,m=addM(m,1))put(m<m0?m0:m,'i',k==o.k?o.next:o.per)}
   for(const x of advs(v))for(const u of x.up){put(u.m,'a',u.q);put(u.m,'g',u.it)}
-  let B=v.amount||0;if(v.rv>0)for(let k=0,m=m0;k<240&&B>0;k++,m=addM(m,1)){const p=v.re&&m>=v.re.slice(0,7)?B:Math.min(B,Math.ceil(B*v.rv/100));put(m,'o',p);put(m,'f',Math.floor(B*(v.rr||0)/1200));B-=p}else put(m0,'o',B);
+  let B=v.amount||0;if(v.rv>0)for(let k=0,m=m0;k<240&&B>0;k++,m=addM(m,1)){let p=v.re&&m>=v.re.slice(0,7)?B:Math.min(B,Math.ceil(B*v.rv/100)),f=Math.floor(B*(v.rr||0)/1200);/* 카드 앱의 청구액(pn)을 적은 달은 그 금액에 맞추고 원금을 뺀 나머지를 이자로 본다 */if(!k&&v.pn>0&&v.pm==m){p=Math.min(p,v.pn);f=v.pn-p}put(m,'o',p);put(m,'f',f);B-=p;if(!p)break}else put(m0,'o',B);
   return P};
 const cdTab=L=>{const P={};for(const v of L)for(const[m,x]of Object.entries(cdPlan(v))){const p=P[m]=P[m]||{i:0,o:0,f:0,a:0,g:0};for(const k in x)p[k]+=x[k]}
   const M=Object.keys(P).sort().slice(0,12),w=n=>n?n.toLocaleString('ko-KR'):'-',sum=cdAll;
@@ -2138,7 +2138,7 @@ money(){const m=U.my,[I,O]=mTot(m),y=m.slice(0,4),ms=Array.from({length:12},(_,i
   const f=add(recRows(m,'out'),v=>v.n),ls=add(loans(),lnLeft),d=add(spends(m).filter(t=>lnFor(t.memo)),t=>t.part),lf=O-d,fl=fixLeft(m),cl=debts().map(v=>[v,cdAll(cdPlan(v)[m])]).filter(v=>v[1]>0),cs=add(cl,v=>v[1]);
   return{h:m.slice(2).replace('-','.'),s:'',q:I?Math.max(0,1-O/I):0,mv:m==bm()?'':today<START?'1월':'이번 달',b:`<section class="wide io">
   <div class="tp"><p class="lf"><span>${+m.slice(5)}월 잔액</span><b>${won(I-O)}</b></p></div>
-  <div class="in"><h2><span>${+m.slice(5)}월 수입</span><b>${won(I)}</b></h2>${mForm('in')}${mList([...recRows(m,'in'),...txRows(m,'in')])}</div>
+  <div class="in"><h2><span>${+m.slice(5)}월 수입</span><b>${won(I)}</b></h2>${mList([...recRows(m,'in'),...txRows(m,'in')])}${mForm('in')}</div>
   <div class="loan fx1"><h2><button data-a="sub" data-id="fix"><span>${+m.slice(5)}월 고정비</span><b>${f&&!fl?'납부 완료':won(fl)}</b></button></h2></div>
   <div class="out"><h2><span>${+m.slice(5)}월 생활비</span><b>${won(lf)}</b></h2>${m==bm()?wkNow():''}${mForm('out')}${outBox(m)}</div>
   <div class="loan due1"><h2><button data-a="sub" data-id="card"><span>${+m.slice(5)}월 카드 결제</span><b>${won(cs)}</b></button></h2>${cl.length?`<div class="cdl">${cl.map(([v,n])=>`<button data-a="cdgo" data-id="${esc(v.id)}"><span>${esc(v.text)}</span><b>${n.toLocaleString('ko-KR')}</b></button>`).join('')}</div>`:''}</div>
@@ -2289,7 +2289,7 @@ cdtab(id){U.ct=id;render()},
 cdgo(id){U.sub='card';U.ln=id;U.ct='now';render();scrollTo(0,0)},
 cded(id){const v=raw(one('settings','debt',id));cdForm(v,o=>patch('settings',{debt:{[id]:o}}),Object.assign(()=>{if(confirm(`${v.text}를 통째로 지울까요? 안에 있는 할부와 카드대출도 모두 지워져요.`))drop('settings',q=>({debt:{[id]:q}}),v)},{l:'카드 전체 삭제'}))},
 /* 일시불 줄은 금액만 고친다. 여기서 지우면 금액만 비고 카드와 할부는 그대로 */
-cdam(id){const v=raw(one('settings','debt',id)),n=v.amount||0,set=q=>patch('settings',{debt:{[id]:{amount:q}}}),t=v.rv?'리볼빙':'일시불';ask(v.text+' '+t,[{k:'amount',l:t+' 금액',t:'money',v:n}],o=>set(+o.amount||0),n?Object.assign(()=>{set(0);toast('',()=>set(n))},{l:t+' 지우기'}):undefined)},
+cdam(id){const v=raw(one('settings','debt',id)),n=v.amount||0,set=q=>patch('settings',{debt:{[id]:{amount:q}}}),t=v.rv?'리볼빙':'일시불',pm=cdNext(v.day||CD);ask(v.text+' '+t,[{k:'amount',l:t+' 금액',t:'money',v:n},...(v.rv?[{k:'pn',l:+pm.slice(5)+'월 결제 금액 (비워두면 자동 계산)',t:'money',v:v.pm==pm&&v.pn||''}]:[])],o=>patch('settings',{debt:{[id]:{amount:+o.amount||0,...(v.rv?{pm,pn:+o.pn||0}:{})}}}),n?Object.assign(()=>{set(0);toast('',()=>set(n))},{l:t+' 지우기'}):undefined)},
 lnadd(){lnForm({},o=>patch('settings',{loan:{[uid()]:o}}))},
 lned(id){const v=raw(one('settings','loan',id));lnForm(v,o=>patch('settings',{loan:{[id]:o}}),()=>drop('settings',q=>({loan:{[id]:q}}),v))},
 reced(id){const v=raw(one('settings','rec',id)),m=U.my;recForm(v,o=>{if(o.amount==v.amount||v.from>=m)return patch('settings',{rec:{[id]:o}});const n=uid(),k='money-'+m,pd=G(k).paid?.[id];patch('settings',{rec:{[id]:{until:addM(m,-1)},[n]:{...v,...o,from:m,at:v.at}}});if(pd)patch(k,{paid:{[n]:pd}})},()=>v.from<m?(patch('settings',{rec:{[id]:{until:addM(m,-1)}}}),toast('',()=>patch('settings',{rec:{[id]:{until:v.until||''}}}))):drop('settings',q=>({rec:{[id]:q}}),v))},
