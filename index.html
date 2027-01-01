@@ -2,7 +2,7 @@
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>jungmin</title>
-<meta name="build" content="8b74b956e0cf">
+<meta name="build" content="3f4f4ff7025a">
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-title" content="jungmin">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1917,6 +1917,9 @@ main :is(.sa,.add,.wa) .b.b,main .svm.svm{color:var(--mut);font-weight:400!impor
 .ct{display:grid;gap:4px;margin-top:-12px}.ct span{font-size:15px;color:var(--mut)}.ct b{font-size:36px;font-weight:400;letter-spacing:-.045em;line-height:1.2;white-space:nowrap}.ct small{font-size:14px;color:var(--mut)}
 .c2{display:flex;justify-content:space-between;align-items:center;gap:16px;width:100%;min-height:62px;padding:9px 0;border-bottom:1px solid var(--line);text-align:left;letter-spacing:-.02em}.c2 span{font-size:16px;line-height:1.35}.c2 small{display:block;font-size:13px;color:var(--mut);margin-top:2px}.c2 b{flex:none;font-size:16px;font-weight:500;white-space:nowrap}.c2.off{opacity:.45}
 main .loan .cg{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin:34px 0 0;padding-bottom:10px;border-bottom:1px solid var(--ink);font-size:17px}.cg b{font-weight:500;white-space:nowrap}.c2 b{font-weight:400!important}
+.fxr{display:flex;justify-content:space-between;align-items:baseline;gap:10px;width:100%;min-height:40px;padding:6px 0;text-align:left;font-size:15px}.fxr b{font-weight:500;letter-spacing:-.02em}
+main .io.mny>div{background:var(--soft);border:0!important}main .io.mny>.tp,main .io.mny>.in{background:var(--tint)}main .io.mny .tr{background:#d9d9dc}
+@media(max-width:859px){main .io.mny{gap:10px}main .io.mny>div{padding:24px 20px}main .io.mny>.tp{padding:24px 20px}main .io.mny>div>h2{margin-top:0}}
 </style>
 <div id="stat" role="status"></div>
 <main id="view"></main>
@@ -2138,14 +2141,13 @@ money(){const m=U.my,[I,O]=mTot(m),y=m.slice(0,4),ms=Array.from({length:12},(_,i
   const C1=U.sub=='card'&&G('settings').debt?.[U.ln]&&cdD(one('settings','debt',U.ln));if(C1)return{h:C1.text,s:'',q:0,b:`<section class="wide io sb"><p class="bk"><button class="b" data-a="sub" data-id="card" aria-label="카드로">${ARW}</button><strong>${esc(C1.text)}</strong><button class="b" data-a="cded" data-id="${esc(U.ln)}">수정</button></p>${cardPage(C1)}</section>`};
   if(U.sub)return{h:SUBN[U.sub],s:'',q:0,...(U.sub=='fix'?{mv:m==bm()?'':today<START?'1월':'이번 달'}:{}),b:`<section class="wide io sb"><p class="bk"><button class="b" data-a="sub" data-id="" aria-label="Money로">${ARW}</button><strong>${SUBN[U.sub]}</strong></p>${U.sub=='fix'?fixBox(m):U.sub=='save'?saveBox():U.sub=='card'?cardBox():loanBox(m)}</section>`};
   const f=add(recRows(m,'out'),v=>v.n),ls=add(loans(),lnLeft),fl=fixLeft(m),cl=debts().map(v=>[v,cdAll(cdPlan(v)[m])]).filter(v=>v[1]>0),cs=add(cl,v=>v[1]);
-  return{h:m.slice(2).replace('-','.'),s:'',q:I?Math.max(0,1-O/I):0,mv:m==bm()?'':today<START?'1월':'이번 달',b:`<section class="wide io">
+  return{h:m.slice(2).replace('-','.'),s:'',q:I?Math.max(0,1-O/I):0,mv:m==bm()?'':today<START?'1월':'이번 달',b:`<section class="wide io mny">
   <div class="tp"><p class="lf"><span>${+m.slice(5)}월 잔액</span><b>${won(I-O)}</b></p></div>
   <div class="in"><h2><span>${+m.slice(5)}월 수입</span><b>${won(I)}</b></h2>${mList([...recRows(m,'in'),...txRows(m,'in')])}${mForm('in')}</div>
-  <div class="loan fx1"><h2><button data-a="sub" data-id="fix"><span>${+m.slice(5)}월 고정비</span><b>${f&&!fl?'납부 완료':won(fl)}</b></button></h2></div>
-  <div class="out"><h2><span>${+m.slice(5)}월 지출</span><b>${won(O)}</b></h2>${m==bm()?wkNow():''}${mForm('out')}${outBox(m)}</div>
-  <div class="loan due1"><h2><button data-a="sub" data-id="card"><span>${+m.slice(5)}월 카드 결제</span><b>${won(cs)}</b></button></h2>${cl.length?`<div class="cdl">${cl.map(([v,n])=>`<button data-a="cdgo" data-id="${esc(v.id)}"><span>${esc(v.text)}</span><b>${n.toLocaleString('ko-KR')}</b></button>`).join('')}</div>`:''}</div>
-  <div class="loan bal1"><h2><span>잔액 현황</span></h2><button class="ln sm" data-a="sub" data-id="loan"><span>대출 잔액</span><b>${won(ls)}</b></button><button class="ln sm" data-a="sub" data-id="card"><span>카드 잔액</span><b>${won(add(debts(),cdLeft))}</b></button><button class="ln sm" data-a="sub" data-id="save"><span>저축 잔액</span><b>${won(add(saves(),svNow))}</b></button></div>
+  <div class="out"><h2><span>${+m.slice(5)}월 지출</span><b>${won(O)}</b></h2><button class="fxr" data-a="sub" data-id="fix"><span>납부할 고정비</span><b>${f&&!fl?'납부 완료':won(fl)}</b></button>${m==bm()?wkNow():''}${mForm('out')}${outBox(m)}</div>
   ${kindBox(m)}
+  <div class="loan due1"><h2><button data-a="sub" data-id="card"><span>${+m.slice(5)}월 카드대금</span><b>${won(cs)}</b></button></h2>${cl.length?`<div class="cdl">${cl.map(([v,n])=>`<button data-a="cdgo" data-id="${esc(v.id)}"><span>${esc(v.text)}</span><b>${n.toLocaleString('ko-KR')}</b></button>`).join('')}</div>`:''}</div>
+  <div class="loan bal1"><h2><span>잔액 현황</span></h2><button class="ln sm" data-a="sub" data-id="loan"><span>대출 잔액</span><b>${won(ls)}</b></button><button class="ln sm" data-a="sub" data-id="card"><span>카드 잔액</span><b>${won(add(debts(),cdLeft))}</b></button><button class="ln sm" data-a="sub" data-id="save"><span>저축 잔액</span><b>${won(add(saves(),svNow))}</b></button></div>
   <div class="mm"><h2><span>${y}년 월별</span><small><i></i>수입 <i class="o"></i>지출</small></h2>${ms.filter(([q,a,b])=>a||b||q==m).map(([q,a,b])=>`<button data-a="gomy" data-id="${q}" ${q==m?'aria-current="true"':''}><span>${+q.slice(5)}월</span>${a||b?`<u><i style="width:${a/mx*100}%"></i><i class="o" style="width:${b/mx*100}%"></i></u><b>${won(a)}<em>${won(b)}</em></b>`:''}</button>`).join('')}</div></section>`}},
 wish(){const l=items(G('wish').items).sort((a,b)=>b.at-a.at),w=l.filter(i=>!i.got),g=l.filter(i=>i.got);
   return{h:'Wish',s:'',q:l.length?g.length/l.length:0,b:`<section class="wide pw"><div class="hd wkh"><h2>사고 싶은 것${w.length?`<small>${w.length}개</small>`:''}</h2><button class="b wad" data-a="wadd">추가</button></div></section>
